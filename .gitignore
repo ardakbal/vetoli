@@ -485,3 +485,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Yerel yapay zeka kurallari ve Google Stitch tasarim referanslari
+.agents/
+Vetoli/Vetoli_HTML_Screens/
