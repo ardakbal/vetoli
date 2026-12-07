@@ -1,29 +1,101 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Vetoli.Data;
+using Vetoli.Models.Entities;
 
+// 1. EVRE: Kurucu
 var builder = WebApplication.CreateBuilder(args);
 
-// Veritabanı bağlamı (DbContext) kaydı - Scoped yaşam döngüsü
+// 2. EVRE: Servis Kayıtları (DI Container)
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+// ASP.NET Core Identity ("sau" şifresine izin veren politika)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+{
+    options.Password.RequireDigit = false;
+    options.Password.RequiredLength = 3;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireLowercase = false;
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
 
+// Kimlik Cookie güvenliği ve yönlendirme yolları (Hafta 7)
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Cookie.Name = "Vetoli.Auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+    options.SlidingExpiration = true;
+});
+
+// Oturum (Session) servisi kaydı - Aktif evcil hayvan seçimi vb. durumlar için (Hafta 7)
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.Name = "Vetoli.Session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.IsEssential = true;
+});
+
+// MVC, global CSRF koruması (Hafta 5 Detay) ve Türkçe Model Binding mesajları (Hafta 6 Detay)
+builder.Services.AddControllersWithViews(secenekler =>
+{
+    secenekler.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+
+    var m = secenekler.ModelBindingMessageProvider;
+    m.SetValueMustNotBeNullAccessor(_ => "Bu alan boş bırakılamaz.");
+    m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}', {alan} için geçerli bir değer değil.");
+    m.SetMissingBindRequiredValueAccessor(alan => $"'{alan}' alanı zorunludur.");
+    m.SetUnknownValueIsInvalidAccessor(alan => $"{alan} için girilen değer geçersiz.");
+    m.SetValueIsInvalidAccessor(deger => $"'{deger}' geçerli bir değer değil.");
+    m.SetValueMustBeANumberAccessor(alan => $"{alan} alanı sayısal bir değer olmalıdır.");
+    m.SetNonPropertyValueMustBeANumberAccessor(() => "Girilen değer bir sayı olmalıdır.");
+});
+
+// 3. EVRE: Uygulama İnşası ve Otomatik Seed Data
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+await DbInitializer.SeedAsync(app);
+
+// 4. EVRE: Middleware Pipeline (Sıra Kritik - Hafta 2, 6, 7)
+// Kültür sabitlemesi (tr-TR) mutlaka UseRouting ve Model Binding'den önce çalışmalı
+var trKultur = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(trKultur),
+    SupportedCultures = [trKultur],
+    SupportedUICultures = [trKultur]
+});
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+
+// Çalışma zamanında yüklenen dosyalar (hayvan/profil fotoğrafları) için (Hafta 1 Detay §9)
+app.UseStaticFiles();
+
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
+
+app.UseSession();
 
 app.MapStaticAssets();
 
@@ -31,6 +103,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
