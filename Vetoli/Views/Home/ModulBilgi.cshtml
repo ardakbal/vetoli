@@ -1,0 +1,31 @@
+@model ModulBilgiVM
+@{
+    ViewData["Title"] = Model.Baslik;
+}
+
+<div class="py-4">
+    <div class="vetoli-card mx-auto text-center" style="max-width: 680px;">
+        <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-1.5 fw-bold mb-3">
+            <i class="bi bi-lightning-charge-fill me-1"></i> @Model.FazEtiketi
+        </span>
+
+        <div class="icon-badge-primary mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.65rem;">
+            <i class="bi @Model.IkonSinifi"></i>
+        </div>
+
+        <h1 class="h3 brand-font fw-bold mb-2">@Model.Baslik</h1>
+        <p class="text-muted mx-auto mb-4" style="max-width: 540px;">
+            @Model.Aciklama
+        </p>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-center gap-2">
+            <a asp-controller="Home" asp-action="Panel" class="btn btn-vetoli-primary rounded-pill px-4">
+                <i class="bi bi-grid-1x2-fill me-1"></i> Yönetim Paneline Dön
+            </a>
+            <a asp-controller="Account" asp-action="Ayarlar" class="btn btn-vetoli-soft">
+                <i class="bi bi-gear me-1"></i> Hesap Ayarlarına Git
+            </a>
+        </div>
+    </div>
+</div>
+

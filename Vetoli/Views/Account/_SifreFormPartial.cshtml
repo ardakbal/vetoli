@@ -1,0 +1,76 @@
+@model SifreDegistirVM
+
+<section class="vetoli-card">
+    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2.5">
+            <span class="icon-badge-primary">
+                <i class="bi bi-shield-lock"></i>
+            </span>
+            <div>
+                <h2 class="h5 brand-font fw-bold mb-0">Güvenlik ve Şifre Değişikliği</h2>
+                <small class="text-muted">Hesap güvenliğiniz için şifrenizi periyodik olarak yenileyin</small>
+            </div>
+        </div>
+        <i class="bi bi-shield-check fs-4 text-muted"></i>
+    </div>
+
+    <form asp-controller="Account" asp-action="SifreDegistir" method="post" novalidate>
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="MevcutSifre" class="form-label"></label>
+                <div class="input-icon-group has-toggle">
+                    <i class="bi bi-key input-leading-icon"></i>
+                    <input asp-for="MevcutSifre" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+                    <button type="button" class="btn-toggle-pass" data-toggle-password="#MevcutSifre" aria-label="Şifreyi göster/gizle">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="MevcutSifre"></span>
+            </div>
+
+            <div class="col-12 col-sm-6">
+                <label asp-for="YeniSifre" class="form-label"></label>
+                <div class="input-icon-group has-toggle">
+                    <i class="bi bi-lock input-leading-icon"></i>
+                    <input asp-for="YeniSifre" class="form-control" placeholder="Yeni şifrenizi girin" autocomplete="new-password" />
+                    <button type="button" class="btn-toggle-pass" data-toggle-password="#YeniSifre" aria-label="Şifreyi göster/gizle">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="YeniSifre"></span>
+            </div>
+
+            <div class="col-12 col-sm-6">
+                <label asp-for="YeniSifreTekrar" class="form-label"></label>
+                <div class="input-icon-group has-toggle">
+                    <i class="bi bi-lock-fill input-leading-icon"></i>
+                    <input asp-for="YeniSifreTekrar" class="form-control" placeholder="Yeni şifreyi onaylayın" autocomplete="new-password" />
+                    <button type="button" class="btn-toggle-pass" data-toggle-password="#YeniSifreTekrar" aria-label="Şifreyi göster/gizle">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="YeniSifreTekrar"></span>
+            </div>
+        </div>
+
+        <!-- Şifre Gücü Seviye Çubuğu -->
+        <div class="p-3 rounded-4 mt-3" style="background-color: var(--surface-low);">
+            <div class="d-flex align-items-center justify-content-between small mb-2">
+                <span class="text-muted fw-medium">Şifre Gücü Seviyesi</span>
+                <span id="sifreGucEtiketi" class="fw-semibold text-muted">Şifre Girilmedi</span>
+            </div>
+            <div class="row g-1">
+                <div class="col-4"><div id="sifreGuc1" class="strength-bar-segment"></div></div>
+                <div class="col-4"><div id="sifreGuc2" class="strength-bar-segment"></div></div>
+                <div class="col-4"><div id="sifreGuc3" class="strength-bar-segment"></div></div>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-end mt-4 pt-1">
+            <button type="submit" class="btn btn-vetoli-turquoise px-4">
+                <i class="bi bi-arrow-repeat me-1"></i> Şifreyi Güncelle
+            </button>
+        </div>
+    </form>
+</section>
+

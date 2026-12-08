@@ -1,47 +1,192 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var aktifAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var aktifModul = Context.Request.Query["ad"].ToString();
+
+    bool PanelAktifMi = aktifController == "Home" && aktifAction == "Panel";
+    bool AyarlarAktifMi = aktifController == "Account" && (aktifAction == "Ayarlar" || aktifAction == "ProfilGuncelle" || aktifAction == "SifreDegistir");
+    bool ModulAktifMi(string ad) => aktifController == "Home" && aktifAction == "ModulBilgi" && string.Equals(aktifModul, ad, StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Vetoli</title>
-    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Vetoli.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Vetoli</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+<body class="vetoli-app-body">
+    <!-- Sol Yan Menü (Masaüstünde Sabit, Mobil/Tablette Bootstrap 5 Offcanvas Çekmece) -->
+    <aside class="offcanvas-lg offcanvas-start vetoli-sidebar" tabindex="-1" id="vetoliSidebar" aria-labelledby="vetoliSidebarLabel">
+        <div class="d-flex flex-column flex-grow-1 overflow-y-auto">
+            <div class="sidebar-brand-bar">
+                <a asp-controller="Home" asp-action="Panel" class="d-flex align-items-center gap-2 text-dark">
+                    <span class="brand-icon-box-solid">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 11C9.79 11 8 12.79 8 15C8 17.21 9.79 19 12 19C14.21 19 16 17.21 16 15C16 12.79 14.21 11 12 11Z" fill="white" />
+                            <path d="M12 13V17M10 15H14" stroke="#2563EB" stroke-width="1.8" stroke-linecap="round" />
+                            <circle cx="6.5" cy="10.5" r="2" fill="white" />
+                            <circle cx="10" cy="7" r="2" fill="white" />
+                            <circle cx="14" cy="7" r="2" fill="white" />
+                            <circle cx="17.5" cy="10.5" r="2" fill="white" />
+                        </svg>
+                    </span>
+                    <div class="d-flex flex-column">
+                        <span class="brand-font fw-bold fs-5 lh-1 text-dark" id="vetoliSidebarLabel">Vetoli</span>
+                        <span class="text-muted" style="font-size: 0.72rem;">Veteriner Sağlık Platformu</span>
+                    </div>
+                </a>
+                <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#vetoliSidebar" aria-label="Menüyü kapat"></button>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
+
+            <nav class="sidebar-nav" aria-label="Ana Menü">
+                <div class="sidebar-section-title">Sağlık &amp; Randevu</div>
+
+                <a asp-controller="Home" asp-action="Panel"
+                   class="sidebar-nav-link @(PanelAktifMi ? "active" : "")">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-grid-1x2-fill nav-icon"></i>
+                        <span>Panel</span>
+                    </span>
+                </a>
+
+                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Randevu"
+                   class="sidebar-nav-link @(ModulAktifMi("Randevu") ? "active" : "")">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar2-plus nav-icon"></i>
+                        <span>Randevu Al</span>
+                    </span>
+                </a>
+
+                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="EvcilHayvan"
+                   class="sidebar-nav-link @(ModulAktifMi("EvcilHayvan") ? "active" : "")">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-heart-pulse nav-icon"></i>
+                        <span>Evcil Hayvanlarım</span>
+                    </span>
+                </a>
+
+                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Klinik"
+                   class="sidebar-nav-link @(ModulAktifMi("Klinik") ? "active" : "")">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-hospital nav-icon"></i>
+                        <span>Klinikler &amp; Hizmetler</span>
+                    </span>
+                </a>
+
+                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Raporlama"
+                   class="sidebar-nav-link @(ModulAktifMi("Raporlama") ? "active" : "")">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-bar-chart-line nav-icon"></i>
+                        <span>Raporlama</span>
+                    </span>
+                </a>
+
+                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="VetolAI"
+                   class="sidebar-nav-link @(ModulAktifMi("VetolAI") ? "active" : "")">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-stars nav-icon text-info"></i>
+                        <span>VetolAI</span>
+                    </span>
+                    <span class="badge-ai-pill">AI</span>
+                </a>
+
+                @if (User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin))
+                {
+                    <div class="sidebar-section-title mt-2">Klinik &amp; Yönetim</div>
+                }
+
+                @if (User.IsInRole(Roller.Veteriner))
+                {
+                    <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="HekimPaneli"
+                       class="sidebar-nav-link @(ModulAktifMi("HekimPaneli") ? "active" : "")">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-clipboard2-pulse nav-icon"></i>
+                            <span>Hekim Randevu &amp; Muayene</span>
+                        </span>
+                    </a>
+                }
+
+                @if (User.IsInRole(Roller.Admin))
+                {
+                    <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="SistemYonetimi"
+                       class="sidebar-nav-link @(ModulAktifMi("SistemYonetimi") ? "active" : "")">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-lock nav-icon"></i>
+                            <span>Sistem Yönetimi</span>
+                        </span>
+                    </a>
+                }
+
+                <div class="sidebar-section-title mt-2">Hesap</div>
+
+                <a asp-controller="Account" asp-action="Ayarlar"
+                   class="sidebar-nav-link @(AyarlarAktifMi ? "active" : "")">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-gear nav-icon"></i>
+                        <span>Ayarlar</span>
+                    </span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Sol Alt: ViewComponent ile Aktif Evcil Hayvan Seçici veya Klinik Özeti (Hafta 3 §3.2) -->
+        <div class="sidebar-footer-box">
+            <vc:kenar-hayvan-kart></vc:kenar-hayvan-kart>
+        </div>
+    </aside>
+
+    <!-- Sağ Ana İçerik Sütunu -->
+    <div class="vetoli-main-wrapper">
+        <header class="vetoli-topbar d-flex align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-light border d-lg-none rounded-3 px-2.5 py-1.5" type="button"
+                        data-bs-toggle="offcanvas" data-bs-target="#vetoliSidebar" aria-controls="vetoliSidebar"
+                        aria-label="Menüyü aç">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <vc:ust-bar-ozet></vc:ust-bar-ozet>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="VetolAI"
+                   class="btn btn-vetoli-soft d-none d-md-inline-flex align-items-center gap-1 py-2 px-3">
+                    <i class="bi bi-stars text-info"></i>
+                    <span>VetolAI'ya Sor</span>
+                </a>
+                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Randevu"
+                   class="btn btn-vetoli-primary rounded-pill d-inline-flex align-items-center gap-1 py-2 px-3">
+                    <i class="bi bi-plus-lg"></i>
+                    <span class="d-none d-sm-inline">Randevu Al</span>
+                </a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-light border rounded-pill px-3 py-2 text-secondary fw-semibold" title="Güvenli Çıkış">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span class="d-none d-xl-inline ms-1">Çıkış</span>
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <main class="vetoli-content">
+            <div class="container-fluid px-0" style="max-width: 1440px;">
+                <partial name="_BildirimPartial" />
+                @RenderBody()
+            </div>
         </main>
+
+        <footer class="vetoli-footer d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2">
+            <span>&copy; @DateTime.Now.Year <strong>Vetoli</strong> — Çoklu Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
+            <span class="text-muted">Sakarya Üniversitesi Web Programlama Projesi</span>
+        </footer>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Vetoli - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

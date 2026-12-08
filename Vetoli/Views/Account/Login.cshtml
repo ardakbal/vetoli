@@ -1,0 +1,102 @@
+@model GirisVM
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-5">
+            <div class="register-card p-4 p-md-5">
+                <div class="card-top-accent"></div>
+
+                <div class="text-center mb-4">
+                    <div class="icon-badge-primary mx-auto mb-3" style="width: 52px; height: 52px;">
+                        <i class="bi bi-person-check fs-4"></i>
+                    </div>
+                    <h1 class="register-title brand-font mb-1">Tekrar Hoş Geldiniz</h1>
+                    <p class="register-subtitle mb-0">Randevularınıza ve sağlık kayıtlarınıza erişmek için giriş yapın.</p>
+                </div>
+
+                <form asp-controller="Account" asp-action="Login" method="post" novalidate>
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Eposta" class="form-label"></label>
+                        <div class="input-icon-group">
+                            <i class="bi bi-envelope input-leading-icon"></i>
+                            <input asp-for="Eposta" class="form-control" placeholder="ornek@vetoli.com" autocomplete="username" />
+                        </div>
+                        <span asp-validation-for="Eposta"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Sifre" class="form-label"></label>
+                        <div class="input-icon-group has-toggle">
+                            <i class="bi bi-lock input-leading-icon"></i>
+                            <input asp-for="Sifre" class="form-control" placeholder="Şifrenizi giriniz" autocomplete="current-password" />
+                            <button type="button" class="btn-toggle-pass" data-toggle-password="#Sifre" aria-label="Şifreyi göster/gizle">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Sifre"></span>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="form-check">
+                            <input asp-for="BeniHatirla" class="form-check-input" />
+                            <label asp-for="BeniHatirla" class="form-check-label small text-secondary fw-medium"></label>
+                        </div>
+                        <a asp-controller="Account" asp-action="KlinikKayit" class="small fw-semibold text-primary">
+                            Klinik Kaydı Aç
+                        </a>
+                    </div>
+
+                    <button type="submit" class="btn btn-vetoli-primary w-100 py-2.5">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Giriş Yap
+                    </button>
+                </form>
+
+                <!-- Sunum & Test Hesapları Bilgi Kutusu -->
+                <div class="mt-4 pt-3 border-top">
+                    <button class="btn btn-light border w-100 rounded-3 py-2 small fw-semibold text-secondary d-flex align-items-center justify-content-between"
+                            type="button" data-bs-toggle="collapse" data-bs-target="#testHesaplariKutusu" aria-expanded="false">
+                        <span><i class="bi bi-key text-primary me-1"></i> Hazır Seed / Sunum Test Hesapları</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="collapse mt-2" id="testHesaplariKutusu">
+                        <div class="p-3 rounded-3 bg-light border small">
+                            <div class="mb-2">
+                                <span class="badge bg-danger-subtle text-danger me-1">Admin</span>
+                                <code>b231210024@sakarya.edu.tr</code> / <code>sau</code>
+                            </div>
+                            <div class="mb-2">
+                                <span class="badge bg-primary-subtle text-primary me-1">Klinik Yön. &amp; Hekim</span>
+                                <code>zeynep.kaya@vetoli.com</code> / <code>vet123</code>
+                            </div>
+                            <div class="mb-2">
+                                <span class="badge bg-info-subtle text-info-emphasis me-1">Klinik Yön. &amp; Hekim</span>
+                                <code>veteriner@vetoli.com</code> / <code>vet123</code>
+                            </div>
+                            <div>
+                                <span class="badge bg-success-subtle text-success me-1">Hayvan Sahibi</span>
+                                <code>uye@vetoli.com</code> / <code>uye123</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-center text-muted small mt-4 mb-0">
+                    Henüz bir hesabınız yok mu?
+                    <a asp-controller="Home" asp-action="Index" class="fw-bold text-primary">Ücretsiz Kayıt Ol</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

@@ -1,0 +1,26 @@
+@model UstBarOzetVM
+
+<div class="d-flex align-items-center gap-2.5">
+    <a asp-controller="Account" asp-action="Ayarlar" class="d-none d-sm-inline-flex text-decoration-none me-1" title="Profil Ayarları">
+        <span class="pet-avatar-circle" style="width: 38px; height: 38px; background: var(--brand-gradient); color: #FFFFFF; font-size: 0.85rem;">
+            @if (!string.IsNullOrWhiteSpace(Model.ProfilFotografYolu))
+            {
+                <img src="@Model.ProfilFotografYolu" alt="@Model.AdSoyad" />
+            }
+            else
+            {
+                @Model.BasHarfler
+            }
+        </span>
+    </a>
+    <div class="d-flex flex-column">
+        <div class="d-flex align-items-center gap-2">
+            <span class="brand-font fw-bold text-dark" style="font-size: 1.02rem;">Hoş Geldiniz, @Model.AdSoyad</span>
+            <span class="badge rounded-pill bg-primary-subtle text-primary d-none d-md-inline-block" style="font-size: 0.7rem;">
+                @Model.RolRozeti
+            </span>
+        </div>
+        <span class="text-muted d-none d-sm-inline" style="font-size: 0.78rem;">@Model.AltAciklama</span>
+    </div>
+</div>
+

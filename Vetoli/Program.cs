@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Vetoli.Data;
 using Vetoli.Models.Entities;
+using Vetoli.Services;
 
 // 1. EVRE: Kurucu
 var builder = WebApplication.CreateBuilder(args);
@@ -48,6 +49,9 @@ builder.Services.AddSession(options =>
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.IsEssential = true;
 });
+
+// Ortak iş mantığı servisleri (Hafta 2 — AddScoped DI kaydı)
+builder.Services.AddScoped<IHesapServisi, HesapServisi>();
 
 // MVC, global CSRF koruması (Hafta 5 Detay) ve Türkçe Model Binding mesajları (Hafta 6 Detay)
 builder.Services.AddControllersWithViews(secenekler =>

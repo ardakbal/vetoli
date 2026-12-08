@@ -486,6 +486,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# Yerel yapay zeka kurallari ve Google Stitch tasarim referanslari
+# Yerel yapay zeka kurallari, Google Stitch tasarim referanslari ve calisma zamani yuklemeleri
 .agents/
 Vetoli/Vetoli_HTML_Screens/
+Vetoli/wwwroot/uploads/

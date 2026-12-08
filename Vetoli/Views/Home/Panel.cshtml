@@ -1,0 +1,245 @@
+@model PanelOzetVM
+@using System.Globalization
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+    var trKultur = new CultureInfo("tr-TR");
+}
+
+<!-- Üst Karşılama Kartı (Stitch Dashboard Header Dili) -->
+<div class="vetoli-card mb-4">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="profile-avatar-preview" style="width: 64px; height: 64px; font-size: 1.25rem;">
+                @if (!string.IsNullOrWhiteSpace(Model.ProfilFotografYolu))
+                {
+                    <img src="@Model.ProfilFotografYolu" alt="@Model.AdSoyad" />
+                }
+                else
+                {
+                    @Model.BasHarfler
+                }
+            </div>
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h1 class="h4 brand-font fw-bold mb-0">Merhaba, @Model.AdSoyad</h1>
+                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-2.5 py-1">
+                        @Model.RolEtiketi
+                    </span>
+                </div>
+                <p class="text-muted small mb-0">
+                    @if (!string.IsNullOrWhiteSpace(Model.AktifHayvanAdi))
+                    {
+                        <span><i class="bi bi-heart-pulse text-primary me-1"></i> Aktif Can Dostu: <strong>@Model.AktifHayvanAdi</strong> (@Model.AktifHayvanOzeti)</span>
+                    }
+                    else if (Model.KlinikYoneticisiMi)
+                    {
+                        <span><i class="bi bi-hospital text-primary me-1"></i> Çoklu klinik yönetim ve hasta takip paneliniz hazır.</span>
+                    }
+                    else
+                    {
+                        <span><i class="bi bi-shield-check text-primary me-1"></i> Vetoli sağlık ve randevu yönetim merkezine hoş geldiniz.</span>
+                    }
+                </p>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="VetolAI" class="btn btn-vetoli-gradient">
+                <i class="bi bi-stars me-1"></i> VetolAI'ya Sor
+            </a>
+            <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Randevu" class="btn btn-vetoli-primary rounded-pill">
+                <i class="bi bi-calendar2-plus me-1"></i> Randevu Al
+            </a>
+            <a asp-controller="Account" asp-action="Ayarlar" class="btn btn-vetoli-soft">
+                <i class="bi bi-gear me-1"></i> Ayarlar
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Canlı Veritabanı Özet Metrikleri -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="vetoli-card h-100 d-flex align-items-center gap-3 p-4">
+            <span class="icon-badge-primary" style="width: 48px; height: 48px;">
+                <i class="bi bi-hospital"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Aktif Klinikler</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.SistemdekiAktifKlinikSayisi</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="vetoli-card h-100 d-flex align-items-center gap-3 p-4">
+            <span class="icon-badge-cyan" style="width: 48px; height: 48px;">
+                <i class="bi bi-person-badge"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Görevli Hekimler</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.SistemdekiAktifHekimSayisi</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="vetoli-card h-100 d-flex align-items-center gap-3 p-4">
+            <span class="icon-badge-emerald" style="width: 48px; height: 48px;">
+                <i class="bi bi-heart-pulse"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Kayıtlı Hayvanlarım</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.KullaniciHayvanSayisi</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="vetoli-card h-100 d-flex align-items-center gap-3 p-4">
+            <span class="icon-badge-primary" style="width: 48px; height: 48px; background-color: #FEF3C7; color: #D97706;">
+                <i class="bi bi-calendar2-check"></i>
+            </span>
+            <div>
+                @if (Model.VeterinerMi)
+                {
+                    <span class="text-muted small d-block">Onay Bekleyen Randevum</span>
+                    <strong class="h4 brand-font fw-bold mb-0">@Model.HekimBekleyenRandevuSayisi</strong>
+                }
+                else
+                {
+                    <span class="text-muted small d-block">Randevu Kayıtlarım</span>
+                    <strong class="h4 brand-font fw-bold mb-0">@Model.KullaniciRandevuSayisi</strong>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alt Bento Sütunları -->
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="vetoli-card h-100">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                <h2 class="h5 brand-font fw-bold mb-0">
+                    <i class="bi bi-compass text-primary me-2"></i>Hızlı Erişim ve Hesap Durumu
+                </h2>
+                @if (!string.IsNullOrWhiteSpace(Model.VarsayilanKlinikAdi))
+                {
+                    <span class="badge rounded-pill bg-light text-secondary border">
+                        <i class="bi bi-pin-map me-1"></i>@Model.VarsayilanKlinikAdi
+                    </span>
+                }
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <a asp-controller="Account" asp-action="Ayarlar" class="pet-bento-item d-block h-100 text-dark">
+                        <div class="d-flex align-items-center gap-2.5 mb-2">
+                            <span class="icon-badge-primary"><i class="bi bi-person-gear"></i></span>
+                            <strong class="brand-font">Profil &amp; Şifre Ayarları</strong>
+                        </div>
+                        <p class="text-muted small mb-0">Fotoğraf yükleme, varsayılan klinik seçimi ve şifre güvenliği işlemlerini yönetin.</p>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Klinik" class="pet-bento-item d-block h-100 text-dark">
+                        <div class="d-flex align-items-center gap-2.5 mb-2">
+                            <span class="icon-badge-cyan"><i class="bi bi-building-gear"></i></span>
+                            <strong class="brand-font">Klinik &amp; Hizmetler</strong>
+                        </div>
+                        <p class="text-muted small mb-0">Çoklu klinik tanımlama, çalışma saatleri ve süre/ücret bazlı hizmet yönetimi.</p>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="EvcilHayvan" class="pet-bento-item d-block h-100 text-dark">
+                        <div class="d-flex align-items-center gap-2.5 mb-2">
+                            <span class="icon-badge-emerald"><i class="bi bi-shield-plus"></i></span>
+                            <strong class="brand-font">Hayvan &amp; Aşı Karnesi</strong>
+                        </div>
+                        <p class="text-muted small mb-0">Can dostlarınızın fotoğraf, kilo, mikroçip ve yaklaşan aşı takvimini takip edin.</p>
+                    </a>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Randevu" class="pet-bento-item d-block h-100 text-dark">
+                        <div class="d-flex align-items-center gap-2.5 mb-2">
+                            <span class="icon-badge-primary"><i class="bi bi-clock-history"></i></span>
+                            <strong class="brand-font">Akıllı Randevu</strong>
+                        </div>
+                        <p class="text-muted small mb-0">Hekim müsaitliği ve hizmet süresini hesaba katan çakışma kontrollü randevu sistemi.</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="vetoli-card h-100">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                <h2 class="h5 brand-font fw-bold mb-0">
+                    @if (Model.YonetilenKlinikler.Count > 0)
+                    {
+                        <span><i class="bi bi-hospital text-primary me-2"></i>Yönettiğim Klinikler</span>
+                    }
+                    else
+                    {
+                        <span><i class="bi bi-heart text-primary me-2"></i>Can Dostlarım</span>
+                    }
+                </h2>
+                <a asp-controller="Account" asp-action="Ayarlar" class="small fw-semibold text-primary">Tümünü Yönet</a>
+            </div>
+
+            @if (Model.YonetilenKlinikler.Count > 0)
+            {
+                <div class="d-flex flex-column gap-2.5">
+                    @foreach (var klinik in Model.YonetilenKlinikler)
+                    {
+                        <div class="pet-bento-item is-active-pet">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <strong class="text-dark">@klinik.Ad</strong>
+                                @if (klinik.KullaniciBuKlinikteHekimMi)
+                                {
+                                    <span class="badge rounded-pill bg-primary-subtle text-primary">Yönetici &amp; Hekim</span>
+                                }
+                            </div>
+                            <div class="text-muted small mb-2">@klinik.Konum • Mesai: @klinik.CalismaSaatleri</div>
+                            <div class="d-flex gap-2">
+                                <span class="badge bg-white text-dark border">@klinik.HekimSayisi Hekim</span>
+                                <span class="badge bg-white text-dark border">@klinik.HizmetSayisi Hizmet</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else if (Model.Hayvanlar.Count > 0)
+            {
+                <div class="d-flex flex-column gap-2.5">
+                    @foreach (var hayvan in Model.Hayvanlar)
+                    {
+                        <div class="pet-bento-item @(hayvan.AktifSeciliMi ? "is-active-pet" : "")">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <strong class="text-dark">@hayvan.Ad</strong>
+                                    <span class="text-muted small d-block">@hayvan.Tur • @hayvan.Irk • @hayvan.Kilo.ToString("0.#", trKultur) kg</span>
+                                </div>
+                                <span class="badge rounded-pill @(hayvan.YaklasanAsiVarMi ? "bg-warning-subtle text-warning-emphasis" : "bg-success-subtle text-success")">
+                                    @hayvan.AsiDurumMetni
+                                </span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4 text-muted small">
+                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                    Henüz kayıtlı bir evcil hayvan veya yönetilen klinik bulunmuyor.
+                </div>
+            }
+        </div>
+    </div>
+</div>

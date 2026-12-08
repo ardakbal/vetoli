@@ -1,8 +1,168 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model KayitVM
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Yeni Nesil Veteriner Randevu & Takip Platformu";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container hero-container">
+    <div class="row align-items-center g-4 g-lg-5">
+        <!-- Sol Sütun: Karşılama Metni ve Özellik Rozetleri (Stitch Screen 1) -->
+        <div class="col-12 col-lg-6 hero-left-content">
+            <div class="badge rounded-pill badge-hero mb-3">
+                <i class="bi bi-shield-check"></i>
+                <span>Yeni Nesil Çoklu Veteriner Kliniği &amp; Hasta Takip Platformu</span>
+            </div>
+
+            <h1 class="hero-title mb-3">
+                Veteriner hekiminize randevu alın, hayvanınızın <span class="gradient-text">aşı ve muayene</span> takibini düşünmeyin.
+            </h1>
+
+            <p class="hero-subtitle mb-4">
+                Klinikleri keşfedin, müsait hekimlerden anında randevu oluşturun, aşı takvimini ve muayene geçmişini tek panelden yönetin. Kendi kliniğinizi ekleyerek hasta kabulüne hemen başlayın.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 feature-pills-wrap pt-1 mb-4 mb-lg-0">
+                <div class="feature-pill">
+                    <span class="feature-pill-icon">
+                        <i class="bi bi-calendar2-heart"></i>
+                    </span>
+                    <span>İnteraktif Aşı Takvimi</span>
+                </div>
+
+                <div class="feature-pill">
+                    <span class="feature-pill-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </span>
+                    <span>Süre Bazlı Çakışma Kontrolü</span>
+                </div>
+
+                <div class="feature-pill ai-pill">
+                    <span class="feature-pill-icon">
+                        <i class="bi bi-stars"></i>
+                    </span>
+                    <span>VetolAI (MCP) Asistan</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Sütun: Üye Kayıt Kartı -->
+        <div class="col-12 col-lg-6">
+            <div class="register-card p-4 p-md-5">
+                <div class="card-top-accent"></div>
+
+                <div class="mb-4">
+                    <h2 class="register-title brand-font mb-1">Kayıt Ol</h2>
+                    <p class="register-subtitle mb-0">Hayvan sahibi hesabını oluşturmak için bilgilerini gir.</p>
+                </div>
+
+                <form asp-controller="Account" asp-action="Register" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-6">
+                            <label asp-for="Ad" class="form-label"></label>
+                            <input asp-for="Ad" class="form-control" placeholder="İsmini gir" autocomplete="given-name" />
+                            <span asp-validation-for="Ad"></span>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label asp-for="Soyad" class="form-label"></label>
+                            <input asp-for="Soyad" class="form-control" placeholder="Soyismini gir" autocomplete="family-name" />
+                            <span asp-validation-for="Soyad"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Eposta" class="form-label"></label>
+                        <input asp-for="Eposta" class="form-control" placeholder="ornek@eposta.com" autocomplete="email" />
+                        <span asp-validation-for="Eposta"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Telefon" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text phone-prefix">TR +90</span>
+                            <input asp-for="Telefon" class="form-control" placeholder="5xx xxx xx xx" autocomplete="tel" />
+                        </div>
+                        <span asp-validation-for="Telefon"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-sm-6">
+                            <label asp-for="Sifre" class="form-label"></label>
+                            <div class="input-icon-group has-toggle">
+                                <i class="bi bi-lock input-leading-icon"></i>
+                                <input asp-for="Sifre" class="form-control" placeholder="En az 3 karakter" autocomplete="new-password" />
+                                <button type="button" class="btn-toggle-pass" data-toggle-password="#Sifre" aria-label="Şifreyi göster/gizle">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Sifre"></span>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <label asp-for="SifreTekrar" class="form-label"></label>
+                            <div class="input-icon-group has-toggle">
+                                <i class="bi bi-shield-lock input-leading-icon"></i>
+                                <input asp-for="SifreTekrar" class="form-control" placeholder="Şifreyi doğrula" autocomplete="new-password" />
+                                <button type="button" class="btn-toggle-pass" data-toggle-password="#SifreTekrar" aria-label="Şifreyi göster/gizle">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="SifreTekrar"></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-vetoli-primary w-100 py-2.5">
+                        Kayıt Ol
+                    </button>
+
+                    <div class="or-divider">
+                        <span>veya</span>
+                    </div>
+
+                    <button type="button" class="btn btn-google-auth w-100" data-bs-toggle="collapse" data-bs-target="#googleBilgiNotu" aria-expanded="false">
+                        <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05" />
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335" />
+                        </svg>
+                        <span>Google ile Oturum Aç</span>
+                    </button>
+
+                    <div class="collapse mt-2" id="googleBilgiNotu">
+                        <div class="p-2.5 rounded-3 bg-light border text-muted small">
+                            <i class="bi bi-info-circle text-primary me-1"></i>
+                            Bu projede yerel <strong>ASP.NET Core Identity</strong> kimlik doğrulaması aktiftir. Yukarıdaki formdan yeni hesap açabilir veya <a asp-controller="Account" asp-action="Login" class="fw-semibold text-primary">Giriş Yap</a> ekranındaki hazır test hesaplarını kullanabilirsiniz.
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 mt-4 pt-2 border-top small text-muted">
+                        <span>
+                            Zaten hesabın var mı?
+                            <a asp-controller="Account" asp-action="Login" class="fw-bold text-primary">Giriş yap</a>
+                        </span>
+                        <span>
+                            Klinik sahibi misin?
+                            <a asp-controller="Account" asp-action="KlinikKayit" class="fw-bold text-info-emphasis">Kliniğini ekle</a>
+                        </span>
+                    </div>
+                </form>
+            </div>
+
+            <div class="trust-indicator">
+                <div class="trust-item">
+                    <i class="bi bi-shield-fill-check"></i>
+                    <span>KVKK &amp; Rol Bazlı Veri Güvenliği</span>
+                </div>
+                <div class="trust-item">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>Çoklu Klinik &amp; Ücretsiz Hayvan Profili</span>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

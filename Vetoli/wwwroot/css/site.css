@@ -1,31 +1,917 @@
-html {
-  font-size: 14px;
+/* ==========================================================================
+   VETOLI — Clinical Clarity SaaS Tasarım Sistemi (Saf Bootstrap 5.3 + CSS3)
+   Tipografi : Plus Jakarta Sans (Başlıklar) & Inter (Gövde ve Formlar)
+   Renkler   : Primary #2563EB, Hover #1D4ED8, Turquoise #06B6D4, Bg #F8FAFC
+   ========================================================================== */
+
+:root {
+    --primary-blue: #2563EB;
+    --primary-hover: #1D4ED8;
+    --primary-soft: #EFF6FF;
+    --primary-fixed: #DBE1FF;
+    --turquoise-accent: #06B6D4;
+    --turquoise-dark: #00687A;
+    --soft-cyan-tint: #ECFEFF;
+    --cyan-badge-bg: #CCFBF1;
+    --brand-gradient: linear-gradient(135deg, #38BDF8 0%, #06B6D4 45%, #2563EB 100%);
+    --brand-gradient-hover: linear-gradient(135deg, #0284C7 0%, #0891B2 45%, #1D4ED8 100%);
+    --page-bg: #F8FAFC;
+    --surface-low: #F1F5F9;
+    --card-surface: #FFFFFF;
+    --text-primary: #0F172A;
+    --text-secondary: #334155;
+    --text-muted: #64748B;
+    --border-color: #E2E8F0;
+    --status-approved: #10B981;
+    --status-pending: #F59E0B;
+    --status-rejected: #EF4444;
+    --card-shadow: 0 20px 40px -15px rgba(37, 99, 235, 0.10), 0 0 20px 0 rgba(6, 182, 212, 0.05);
+    --bento-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.07);
+    --sidebar-width: 268px;
+    --topbar-height: 70px;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+html, body {
+    height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--page-bg);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+h1, h2, h3, h4, h5, h6, .brand-font {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+a {
+    text-decoration: none;
+}
+
+/* ==========================================================================
+   1. KARŞILAMA VE KİMLİK EKRANLARI (_AuthLayout.cshtml)
+   ========================================================================== */
+
+.auth-body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.bg-mesh-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.glow-sphere-1 {
+    position: absolute;
+    top: 12%;
+    left: -6%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(248, 250, 252, 0) 70%);
+    filter: blur(40px);
+}
+
+.glow-sphere-2 {
+    position: absolute;
+    bottom: 4%;
+    right: -8%;
+    width: 580px;
+    height: 580px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.13) 0%, rgba(6, 182, 212, 0.05) 50%, rgba(248, 250, 252, 0) 70%);
+    filter: blur(50px);
+}
+
+.navbar-vetoli {
+    background: var(--brand-gradient);
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.18);
+    position: relative;
+    z-index: 20;
+}
+
+.navbar-vetoli .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #FFFFFF !important;
+}
+
+.brand-icon-box {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    flex-shrink: 0;
+}
+
+.brand-icon-box-solid {
+    width: 38px;
+    height: 38px;
+    background: var(--brand-gradient);
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.24);
+    flex-shrink: 0;
+}
+
+.nav-link-login {
+    color: #FFFFFF !important;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.5rem 1rem !important;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-link-login:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.btn-clinics {
+    background-color: #FFFFFF;
+    color: var(--primary-blue) !important;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.55rem 1.35rem;
+    border: none;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+    transition: all 0.22s ease;
+}
+
+.btn-clinics:hover {
+    background-color: #F8FAFC;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+    color: var(--primary-hover) !important;
+}
+
+.navbar-vetoli .navbar-toggler {
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    padding: 0.4rem 0.65rem;
+}
+
+.navbar-vetoli .navbar-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+.navbar-vetoli .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.95%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.hero-container {
+    position: relative;
+    z-index: 1;
+    padding-top: 3rem;
+    padding-bottom: 3.5rem;
+}
+
+.badge-hero {
+    background: var(--soft-cyan-tint);
+    color: #0284C7;
+    border: 1px solid rgba(6, 182, 212, 0.30);
+    padding: 0.55rem 1.15rem;
+    font-weight: 600;
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.badge-hero i {
+    color: var(--turquoise-accent);
+    font-size: 1rem;
+}
+
+.hero-title {
+    font-size: clamp(1.95rem, 3.2vw + 1rem, 3.15rem);
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: -1.1px;
+    color: var(--text-primary);
+}
+
+.gradient-text {
+    background: var(--brand-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+    font-size: 1.04rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    max-width: 540px;
+}
+
+.feature-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    background: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 0.52rem 1.05rem;
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: #1E293B;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    transition: all 0.2s ease;
+}
+
+.feature-pill:hover {
+    border-color: #CBD5E1;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.08);
+}
+
+.feature-pill-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--soft-cyan-tint);
+    color: var(--primary-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+}
+
+.feature-pill.ai-pill .feature-pill-icon {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.22) 0%, rgba(37, 99, 235, 0.22) 100%);
+    color: var(--turquoise-accent);
+}
+
+.register-card {
+    border-radius: 20px;
+    background: var(--card-surface);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow: var(--card-shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.card-top-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: var(--brand-gradient);
+}
+
+.register-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+}
+
+.register-subtitle {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+}
+
+.or-divider {
+    position: relative;
+    text-align: center;
+    margin: 1.2rem 0;
+}
+
+.or-divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background-color: var(--border-color);
+}
+
+.or-divider span {
+    position: relative;
+    background-color: var(--card-surface);
+    padding: 0 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #94A3B8;
+}
+
+.btn-google-auth {
+    background-color: #FFFFFF;
+    color: #1E293B;
+    border: 1.5px solid var(--border-color);
+    font-weight: 600;
+    font-size: 0.94rem;
+    padding: 0.7rem 1.2rem;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    transition: all 0.2s ease;
+}
+
+.btn-google-auth:hover {
+    background-color: #F8FAFC;
+    border-color: #CBD5E1;
+    color: #0F172A;
+}
+
+.trust-indicator {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+}
+
+.trust-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.trust-item i {
+    color: var(--status-approved);
+}
+
+/* ==========================================================================
+   2. UYGULAMA KABUĞU / SAAS APP SHELL (_Layout.cshtml)
+   ========================================================================== */
+
+.vetoli-app-body {
+    min-height: 100vh;
+    background-color: var(--page-bg);
+}
+
+.vetoli-sidebar {
+    width: var(--sidebar-width) !important;
+    background-color: var(--card-surface);
+    border-right: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+@media (min-width: 992px) {
+    .vetoli-sidebar.offcanvas-lg {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1030;
+        height: 100vh;
+        visibility: visible !important;
+        transform: none !important;
+    }
+
+    .vetoli-main-wrapper {
+        padding-left: var(--sidebar-width);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+.sidebar-brand-bar {
+    height: var(--topbar-height);
+    padding: 0 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.6);
+}
+
+.sidebar-section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94A3B8;
+    padding: 0.75rem 0.9rem 0.35rem;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem 0.85rem;
+}
+
+.sidebar-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding: 0.65rem 0.95rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #475569;
+    transition: all 0.18s ease;
+}
+
+.sidebar-nav-link .nav-icon {
+    font-size: 1.08rem;
+    width: 22px;
+    text-align: center;
+    color: #64748B;
+    transition: color 0.18s ease;
+}
+
+.sidebar-nav-link:hover {
+    background-color: var(--surface-low);
+    color: var(--text-primary);
+}
+
+.sidebar-nav-link:hover .nav-icon {
+    color: var(--primary-blue);
+}
+
+.sidebar-nav-link.active {
+    background-color: var(--primary-blue);
+    color: #FFFFFF;
+    box-shadow: 0 8px 18px -6px rgba(37, 99, 235, 0.45);
+}
+
+.sidebar-nav-link.active .nav-icon {
+    color: #FFFFFF;
+}
+
+.badge-ai-pill {
+    background: linear-gradient(135deg, #CCFBF1 0%, #CFFAFE 100%);
+    color: #0E7490;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    letter-spacing: 0.05em;
+}
+
+.sidebar-nav-link.active .badge-ai-pill {
+    background: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+}
+
+.sidebar-footer-box {
+    padding: 0.9rem;
+    border-top: 1px solid rgba(226, 232, 240, 0.65);
+}
+
+.pet-switcher-card {
+    background-color: var(--surface-low);
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    border-radius: 14px;
+    padding: 0.7rem 0.85rem;
+    transition: all 0.2s ease;
+}
+
+.pet-switcher-card:hover {
+    background-color: #E8EFF8;
+}
+
+.pet-avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #A5F3FC 0%, #BAE6FD 100%);
+    color: #0369A1;
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.pet-avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vetoli-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    min-height: var(--topbar-height);
+    background-color: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    padding: 0.65rem 1.25rem;
+}
+
+@media (min-width: 992px) {
+    .vetoli-topbar {
+        padding: 0.65rem 2rem;
+    }
+}
+
+.vetoli-content {
+    flex: 1 0 auto;
+    padding: 1.5rem 1rem 2.5rem;
+}
+
+@media (min-width: 992px) {
+    .vetoli-content {
+        padding: 1.75rem 2rem 2.75rem;
+    }
+}
+
+.vetoli-footer {
+    padding: 1rem 2rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    border-top: 1px solid rgba(226, 232, 240, 0.7);
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+/* ==========================================================================
+   3. KARTLAR, FORMLAR, BUTONLAR VE DOĞRULAMA (BENTO & FORM UI)
+   ========================================================================== */
+
+.vetoli-card {
+    background-color: var(--card-surface);
+    border-radius: 20px;
+    border: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow: var(--bento-shadow);
+    padding: 1.5rem;
+    position: relative;
+}
+
+@media (min-width: 768px) {
+    .vetoli-card {
+        padding: 1.75rem;
+    }
+}
+
+.vetoli-ribbon {
+    background: linear-gradient(135deg, #EFF6FF 0%, #ECFEFF 100%);
+    border: 1px solid rgba(186, 230, 253, 0.75);
+    border-radius: 18px;
+    padding: 1rem 1.25rem;
+}
+
+.icon-badge-primary {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background-color: var(--primary-soft);
+    color: var(--primary-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.icon-badge-cyan {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background-color: #CFFAFE;
+    color: #0E7490;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.icon-badge-emerald {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background-color: #D1FAE5;
+    color: #047857;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.form-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.35rem;
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+    border-radius: 12px;
+    border: 1.5px solid var(--border-color);
+    font-size: 0.94rem;
+    padding: 0.68rem 0.95rem;
+    background-color: #FAFAFA;
+    color: var(--text-primary);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.form-control::placeholder {
+    color: #94A3B8;
+    font-size: 0.9rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #FFFFFF;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    outline: none;
+}
+
+.input-group-text.phone-prefix {
+    background-color: var(--surface-low);
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.86rem;
+}
+
+.input-icon-group {
+    position: relative;
+}
+
+.input-icon-group .input-leading-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.95rem;
+    transform: translateY(-50%);
+    color: #64748B;
+    font-size: 1rem;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.input-icon-group .form-control,
+.input-icon-group .form-select {
+    padding-left: 2.55rem;
+}
+
+.input-icon-group .btn-toggle-pass {
+    position: absolute;
+    top: 50%;
+    right: 0.55rem;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #64748B;
+    padding: 0.25rem 0.45rem;
+    border-radius: 8px;
+    z-index: 4;
+}
+
+.input-icon-group .btn-toggle-pass:hover {
+    color: var(--text-primary);
+    background-color: var(--surface-low);
+}
+
+.input-icon-group.has-toggle .form-control {
+    padding-right: 2.75rem;
+}
+
+/* Buton Sınıfları */
+.btn-vetoli-primary {
+    background-color: var(--primary-blue);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.72rem 1.45rem;
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.34);
+    transition: all 0.22s ease;
+}
+
+.btn-vetoli-primary:hover,
+.btn-vetoli-primary:focus {
+    background-color: var(--primary-hover);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -4px rgba(37, 99, 235, 0.42);
+}
+
+.btn-vetoli-gradient {
+    background: var(--brand-gradient);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 0.65rem 1.35rem;
+    border-radius: 999px;
+    border: none;
+    box-shadow: 0 6px 18px -4px rgba(6, 182, 212, 0.38);
+    transition: all 0.22s ease;
+}
+
+.btn-vetoli-gradient:hover,
+.btn-vetoli-gradient:focus {
+    background: var(--brand-gradient-hover);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.btn-vetoli-turquoise {
+    background-color: var(--turquoise-dark);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.92rem;
+    padding: 0.68rem 1.4rem;
+    border-radius: 999px;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.btn-vetoli-turquoise:hover,
+.btn-vetoli-turquoise:focus {
+    background-color: #0E7490;
+    color: #FFFFFF;
+}
+
+.btn-vetoli-soft {
+    background-color: var(--surface-low);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.62rem 1.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    transition: all 0.18s ease;
+}
+
+.btn-vetoli-soft:hover {
+    background-color: #E2E8F0;
+    color: var(--text-primary);
+}
+
+/* Ayarlar Sayfası Özel Kartlar */
+.profile-upload-banner {
+    background-color: var(--surface-low);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1rem 1.15rem;
+}
+
+.profile-avatar-preview {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: var(--brand-gradient);
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 4px solid #FFFFFF;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+    flex-shrink: 0;
+}
+
+.profile-avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pet-bento-item {
+    border-radius: 16px;
+    border: 1.5px solid var(--border-color);
+    background-color: #FFFFFF;
+    padding: 1rem 1.1rem;
+    transition: all 0.2s ease;
+}
+
+.pet-bento-item.is-active-pet {
+    background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 100%);
+    border-color: #93C5FD;
+    box-shadow: 0 10px 25px -12px rgba(37, 99, 235, 0.22);
+}
+
+.dashed-cta-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.45rem;
+    padding: 1.2rem;
+    border-radius: 16px;
+    border: 2px dashed #CBD5E1;
+    background-color: #F8FAFC;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+}
+
+.dashed-cta-box:hover {
+    border-color: var(--primary-blue);
+    background-color: var(--primary-soft);
+    color: var(--primary-blue);
+}
+
+.strength-bar-segment {
+    height: 7px;
+    border-radius: 999px;
+    background-color: #E2E8F0;
+    transition: background-color 0.25s ease;
+}
+
+/* ASP.NET Core MVC & jQuery Unobtrusive Validation Stilleri */
+.input-validation-error {
+    border-color: var(--status-rejected) !important;
+    background-color: #FEF2F2 !important;
+}
+
+.input-validation-error:focus {
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14) !important;
+}
+
+.field-validation-error {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #DC2626;
+}
+
+.field-validation-valid {
+    display: none;
+}
+
+.validation-summary-errors {
+    background-color: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #B91C1C;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.15rem;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+/* Mobil Uyarlamalar */
+@media (max-width: 991.98px) {
+    .hero-container {
+        padding-top: 2rem;
+        padding-bottom: 2.75rem;
+    }
+
+    .hero-left-content {
+        text-align: center;
+    }
+
+    .hero-subtitle {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .feature-pills-wrap {
+        justify-content: center;
+    }
+
+    .navbar-vetoli .navbar-collapse {
+        background: rgba(2, 132, 199, 0.96);
+        backdrop-filter: blur(12px);
+        margin-top: 0.75rem;
+        padding: 1.15rem;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+    }
 }

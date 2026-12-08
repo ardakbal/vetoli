@@ -1,6 +1,45 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_AuthLayout";
+    ViewData["Title"] = "KVKK ve Veri Gizliliği Aydınlatma Metni";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="@(User.Identity?.IsAuthenticated == true ? "" : "container py-5")">
+    <div class="vetoli-card mx-auto" style="max-width: 860px;">
+        <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+            <span class="icon-badge-primary">
+                <i class="bi bi-shield-check"></i>
+            </span>
+            <div>
+                <h1 class="h4 brand-font fw-bold mb-0">KVKK ve Veri Gizliliği Aydınlatma Metni</h1>
+                <small class="text-muted">Vetoli — Veteriner Kliniği Randevu ve Hasta Takip Sistemi</small>
+            </div>
+        </div>
+
+        <div class="text-secondary small lh-lg">
+            <p>
+                <strong>1. Veri Sorumlusu ve Kapsam:</strong> Vetoli platformu kapsamında işlenen kullanıcı kimlik bilgileri, klinik iletişim kayıtları, evcil hayvan profilleri, aşı takvimleri ve muayene notları yalnızca randevu ve hasta takip hizmetlerinin yürütülmesi amacıyla kullanılmaktadır.
+            </p>
+            <p>
+                <strong>2. Rol Bazlı Yetkilendirme ve IDOR Koruması:</strong> Sistemdeki tüm evcil hayvan, aşı ve randevu verileri oturum açmış kullanıcının kimliğiyle (<code>SahipId</code>, <code>Veteriner.UserId</code> ve <code>Klinik.YoneticiId</code>) doğrulanarak korunur; hiçbir üye başka bir üyenin kayıtlarına erişemez.
+            </p>
+            <p class="mb-0">
+                <strong>3. Çerez ve Oturum Güvenliği:</strong> Oturum çerezleri <code>HttpOnly</code> ve <code>SameSite=Lax</code> güvenlik bayraklarıyla korunmakta olup tüm veri değiştiren formlarda CSRF (Anti-Forgery Token) doğrulaması zorunlu tutulmaktadır.
+            </p>
+        </div>
+
+        <div class="mt-4 pt-3 border-top">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Account" asp-action="Ayarlar" class="btn btn-vetoli-soft">
+                    <i class="bi bi-arrow-left me-1"></i> Ayarlara Dön
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Index" class="btn btn-vetoli-soft">
+                    <i class="bi bi-arrow-left me-1"></i> Ana Sayfaya Dön
+                </a>
+            }
+        </div>
+    </div>
+</div>

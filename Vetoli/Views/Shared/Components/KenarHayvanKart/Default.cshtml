@@ -1,0 +1,111 @@
+@model KenarHayvanKartVM
+@{
+    var mevcutYol = Context.Request.Path + Context.Request.QueryString;
+}
+
+@if (Model.SeciliHayvan != null)
+{
+    var basHarf = string.IsNullOrWhiteSpace(Model.SeciliHayvan.Ad)
+        ? "P"
+        : Model.SeciliHayvan.Ad.Trim()[0].ToString().ToUpperInvariant();
+
+    if (Model.TumHayvanlar.Count > 1)
+    {
+        <div class="dropup w-100">
+            <button class="pet-switcher-card w-100 d-flex align-items-center justify-content-between text-start border-0"
+                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="d-flex align-items-center gap-2 overflow-hidden">
+                    <span class="pet-avatar-circle">
+                        @if (!string.IsNullOrWhiteSpace(Model.SeciliHayvan.FotografYolu))
+                        {
+                            <img src="@Model.SeciliHayvan.FotografYolu" alt="@Model.SeciliHayvan.Ad" />
+                        }
+                        else
+                        {
+                            @basHarf
+                        }
+                    </span>
+                    <span class="d-flex flex-column overflow-hidden">
+                        <span class="fw-bold text-dark text-truncate" style="font-size: 0.9rem;">@Model.SeciliHayvan.Ad</span>
+                        <span class="text-muted text-truncate" style="font-size: 0.75rem;">@Model.SeciliHayvan.Irk</span>
+                    </span>
+                </span>
+                <i class="bi bi-chevron-expand text-muted"></i>
+            </button>
+
+            <ul class="dropdown-menu shadow border-0 rounded-4 p-2 w-100 mb-2">
+                <li class="px-2 py-1 text-uppercase text-muted fw-bold" style="font-size: 0.68rem;">Aktif Can Dostunu Seç</li>
+                @foreach (var hayvan in Model.TumHayvanlar)
+                {
+                    var aktifMi = hayvan.Id == Model.SeciliHayvanId;
+                    <li>
+                        <form asp-controller="Account" asp-action="AktifHayvanSec" method="post">
+                            <input type="hidden" name="hayvanId" value="@hayvan.Id" />
+                            <input type="hidden" name="returnUrl" value="@mevcutYol" />
+                            <button type="submit" class="dropdown-item rounded-3 d-flex align-items-center justify-content-between py-2 @(aktifMi ? "active" : "")">
+                                <span>
+                                    <strong class="d-block" style="font-size: 0.85rem;">@hayvan.Ad</strong>
+                                    <small class="@(aktifMi ? "text-white-50" : "text-muted")">@hayvan.Tur • @hayvan.Irk</small>
+                                </span>
+                                @if (aktifMi)
+                                {
+                                    <i class="bi bi-check2-circle"></i>
+                                }
+                            </button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+    else
+    {
+        <div class="pet-switcher-card d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                <span class="pet-avatar-circle">
+                    @if (!string.IsNullOrWhiteSpace(Model.SeciliHayvan.FotografYolu))
+                    {
+                        <img src="@Model.SeciliHayvan.FotografYolu" alt="@Model.SeciliHayvan.Ad" />
+                    }
+                    else
+                    {
+                        @basHarf
+                    }
+                </span>
+                <div class="d-flex flex-column overflow-hidden">
+                    <span class="fw-bold text-dark text-truncate" style="font-size: 0.9rem;">@Model.SeciliHayvan.Ad</span>
+                    <span class="text-muted text-truncate" style="font-size: 0.75rem;">@Model.SeciliHayvan.Irk</span>
+                </div>
+            </div>
+            <span class="badge rounded-pill bg-success-subtle text-success" style="font-size: 0.68rem;">Aktif</span>
+        </div>
+    }
+}
+else if (!string.IsNullOrWhiteSpace(Model.YonetilenKlinikAdi))
+{
+    <div class="pet-switcher-card d-flex align-items-center gap-2">
+        <span class="pet-avatar-circle" style="background: linear-gradient(135deg, #DBEAFE 0%, #CFFAFE 100%); color: #1D4ED8;">
+            <i class="bi bi-hospital"></i>
+        </span>
+        <div class="d-flex flex-column overflow-hidden">
+            <span class="fw-bold text-dark text-truncate" style="font-size: 0.86rem;">@Model.YonetilenKlinikAdi</span>
+            <span class="text-muted text-truncate" style="font-size: 0.73rem;">@Model.RolEtiketi</span>
+        </div>
+    </div>
+}
+else
+{
+    <a asp-controller="Account" asp-action="Ayarlar" class="pet-switcher-card d-flex align-items-center justify-content-between text-dark">
+        <span class="d-flex align-items-center gap-2">
+            <span class="pet-avatar-circle">
+                <i class="bi bi-plus-lg"></i>
+            </span>
+            <span class="d-flex flex-column">
+                <span class="fw-bold" style="font-size: 0.86rem;">Profil &amp; Klinik</span>
+                <span class="text-muted" style="font-size: 0.73rem;">@Model.RolEtiketi Hesabı</span>
+            </span>
+        </span>
+        <i class="bi bi-arrow-right-short fs-5 text-muted"></i>
+    </a>
+}
+

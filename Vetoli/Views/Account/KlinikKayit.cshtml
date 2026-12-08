@@ -1,0 +1,186 @@
+@model KlinikKayitVM
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Klinikler İçin Kayıt — Kliniğini Vetoli'ye Taşı";
+}
+
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="text-center mb-4">
+                <div class="badge rounded-pill badge-hero mb-2">
+                    <i class="bi bi-hospital"></i>
+                    <span>Çoklu Veteriner Kliniği &amp; Hekim Ağı</span>
+                </div>
+                <h1 class="h2 brand-font fw-bold mb-2">Kliniğinizi Vetoli'ye Kaydedin</h1>
+                <p class="text-muted mx-auto mb-0" style="max-width: 640px;">
+                    Yönetici hesabınızı ve kliniğinizi tek adımda oluşturun. Dilerseniz kendinizi kliniğinizin hekim kadrosuna da ekleyerek doğrudan randevu kabulüne başlayın.
+                </p>
+            </div>
+
+            <div class="register-card p-4 p-md-5">
+                <div class="card-top-accent"></div>
+
+                <form asp-controller="Account" asp-action="KlinikKayit" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly"></div>
+
+                    <!-- BÖLÜM 1: YÖNETİCİ HESAP BİLGİLERİ -->
+                    <div class="d-flex align-items-center gap-2.5 pb-2 mb-3 border-bottom">
+                        <span class="icon-badge-primary">
+                            <i class="bi bi-person-badge"></i>
+                        </span>
+                        <div>
+                            <h2 class="h5 brand-font fw-bold mb-0">1. Klinik Yöneticisi Hesap Bilgileri</h2>
+                            <small class="text-muted">Sisteme giriş yapacağınız yönetici hesabınız</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Ad" class="form-label"></label>
+                            <input asp-for="Ad" class="form-control" placeholder="Örn: Zeynep" />
+                            <span asp-validation-for="Ad"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Soyad" class="form-label"></label>
+                            <input asp-for="Soyad" class="form-control" placeholder="Örn: Kaya" />
+                            <span asp-validation-for="Soyad"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Eposta" class="form-label"></label>
+                            <input asp-for="Eposta" class="form-control" placeholder="yonetici@klinikadi.com" />
+                            <span asp-validation-for="Eposta"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Telefon" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text phone-prefix">TR +90</span>
+                                <input asp-for="Telefon" class="form-control" placeholder="5xx xxx xx xx" />
+                            </div>
+                            <span asp-validation-for="Telefon"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Sifre" class="form-label"></label>
+                            <div class="input-icon-group has-toggle">
+                                <i class="bi bi-lock input-leading-icon"></i>
+                                <input asp-for="Sifre" class="form-control" placeholder="En az 3 karakter" />
+                                <button type="button" class="btn-toggle-pass" data-toggle-password="#Sifre" aria-label="Şifreyi göster/gizle">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Sifre"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="SifreTekrar" class="form-label"></label>
+                            <div class="input-icon-group has-toggle">
+                                <i class="bi bi-shield-lock input-leading-icon"></i>
+                                <input asp-for="SifreTekrar" class="form-control" placeholder="Şifreyi tekrar giriniz" />
+                                <button type="button" class="btn-toggle-pass" data-toggle-password="#SifreTekrar" aria-label="Şifreyi göster/gizle">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="SifreTekrar"></span>
+                        </div>
+                    </div>
+
+                    <!-- BÖLÜM 2: KLİNİK KURUMSAL BİLGİLERİ -->
+                    <div class="d-flex align-items-center gap-2.5 pb-2 mb-3 border-bottom">
+                        <span class="icon-badge-cyan">
+                            <i class="bi bi-building-add"></i>
+                        </span>
+                        <div>
+                            <h2 class="h5 brand-font fw-bold mb-0">2. Klinik Kurumsal ve Mesai Bilgileri</h2>
+                            <small class="text-muted">Hayvan sahiplerinin randevu alırken göreceği klinik profiliniz</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="KlinikAdi" class="form-label"></label>
+                            <input asp-for="KlinikAdi" class="form-control" placeholder="Örn: Serdivan Pati Veteriner Kliniği" />
+                            <span asp-validation-for="KlinikAdi"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="KlinikTelefon" class="form-label"></label>
+                            <input asp-for="KlinikTelefon" class="form-control" placeholder="Örn: 0264 211 00 00" />
+                            <span asp-validation-for="KlinikTelefon"></span>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-3">
+                            <label asp-for="Sehir" class="form-label"></label>
+                            <input asp-for="Sehir" class="form-control" placeholder="Örn: Sakarya" />
+                            <span asp-validation-for="Sehir"></span>
+                        </div>
+                        <div class="col-12 col-sm-6 col-md-3">
+                            <label asp-for="Ilce" class="form-label"></label>
+                            <input asp-for="Ilce" class="form-control" placeholder="Örn: Serdivan" />
+                            <span asp-validation-for="Ilce"></span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label asp-for="AcilisSaati" class="form-label"></label>
+                            <input asp-for="AcilisSaati" type="time" class="form-control" />
+                            <span asp-validation-for="AcilisSaati"></span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label asp-for="KapanisSaati" class="form-label"></label>
+                            <input asp-for="KapanisSaati" type="time" class="form-control" />
+                            <span asp-validation-for="KapanisSaati"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Adres" class="form-label"></label>
+                            <input asp-for="Adres" class="form-control" placeholder="Mahalle, cadde, sokak ve bina numarası" />
+                            <span asp-validation-for="Adres"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Aciklama" class="form-label"></label>
+                            <textarea asp-for="Aciklama" rows="2" class="form-control" placeholder="Kliniğinizin donanımı, acil müdahale veya uzmanlık olanakları hakkında kısa bilgi..."></textarea>
+                            <span asp-validation-for="Aciklama"></span>
+                        </div>
+                    </div>
+
+                    <!-- BÖLÜM 3: KLİNİK YÖNETİCİSİ = VETERİNER HEKİM SEÇENEĞİ -->
+                    <div class="p-3 p-md-4 rounded-4 mb-4" style="background-color: #F0F9FF; border: 1px solid #BAE6FD;">
+                        <div class="form-check form-switch d-flex align-items-center gap-2 mb-1">
+                            <input asp-for="KlinikteHekimMiyim" class="form-check-input mt-0" role="switch" style="width: 2.6em; height: 1.35em;" />
+                            <label asp-for="KlinikteHekimMiyim" class="form-check-label fw-bold text-dark ms-1"></label>
+                        </div>
+                        <p class="text-muted small mb-0 ps-1">
+                            İşaretlendiğinde hesabınıza <strong>Veteriner</strong> yetkisi de tanımlanır, kliniğinizin hekim kadrosuna eklenirsiniz ve hafta içi varsayılan mesai takviminiz otomatik oluşturulur.
+                        </p>
+
+                        <div id="hekimBilgileriBolumu" class="row g-3 mt-2 pt-2 border-top border-info-subtle">
+                            <div class="col-12 col-md-4">
+                                <label asp-for="Unvan" class="form-label"></label>
+                                <input asp-for="Unvan" class="form-control bg-white" placeholder="Örn: Uzm. Vet. Hek." />
+                                <span asp-validation-for="Unvan"></span>
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label asp-for="UzmanlikAlani" class="form-label"></label>
+                                <input asp-for="UzmanlikAlani" class="form-control bg-white" placeholder="Örn: Küçük Hayvan Cerrahisi &amp; İç Hastalıkları" />
+                                <span asp-validation-for="UzmanlikAlani"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Biyografi" class="form-label"></label>
+                                <textarea asp-for="Biyografi" rows="2" class="form-control bg-white" placeholder="Mezuniyet, deneyim ve klinik ilgi alanlarınız..."></textarea>
+                                <span asp-validation-for="Biyografi"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 pt-2">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-vetoli-soft">
+                            <i class="bi bi-arrow-left me-1"></i> Bireysel Üye Kaydına Dön
+                        </a>
+                        <button type="submit" class="btn btn-vetoli-primary px-4 py-2.5">
+                            <i class="bi bi-check2-circle me-1"></i> Kliniği ve Yönetici Hesabını Oluştur
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
