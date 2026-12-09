@@ -52,6 +52,8 @@ builder.Services.AddSession(options =>
 
 // Ortak iş mantığı servisleri (Hafta 2 — AddScoped DI kaydı)
 builder.Services.AddScoped<IHesapServisi, HesapServisi>();
+builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
+builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 
 // MVC, global CSRF koruması (Hafta 5 Detay) ve Türkçe Model Binding mesajları (Hafta 6 Detay)
 builder.Services.AddControllersWithViews(secenekler =>

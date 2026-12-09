@@ -56,8 +56,7 @@ namespace Vetoli.Controllers
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                TempData["BilgiMesaji"] = "Oturumunuz zaten açık. Mevcut hesabınız üzerinden yeni klinik ekleme ekranı Faz 4 kapsamında aktifleşecektir.";
-                return RedirectToAction(nameof(Ayarlar));
+                return RedirectToAction("Olustur", "Klinik");
             }
 
             return View(new KlinikKayitVM());

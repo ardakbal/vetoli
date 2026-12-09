@@ -57,6 +57,11 @@ namespace Vetoli.Controllers
         [HttpGet]
         public IActionResult ModulBilgi(string? ad)
         {
+            if (string.Equals(ad?.Trim(), "Klinik", StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectToAction("Index", "Klinik");
+            }
+
             var modul = (ad ?? string.Empty).Trim() switch
             {
                 "Klinik" => new ModulBilgiVM

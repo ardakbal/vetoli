@@ -1,0 +1,67 @@
+@model HizmetSilOnayVM
+@using System.Globalization
+@{
+    ViewData["Title"] = $"{Model.Ad} — Hizmet Silme Onayı";
+    var trKultur = new CultureInfo("tr-TR");
+}
+
+<div class="py-3">
+    <div class="vetoli-card mx-auto" style="max-width: 580px;">
+        <div class="text-center mb-4">
+            <div class="icon-badge-primary mx-auto mb-3" style="width: 60px; height: 60px; background-color: #FEF2F2; color: #DC2626;">
+                <i class="bi bi-exclamation-triangle fs-3"></i>
+            </div>
+            <h1 class="h4 brand-font fw-bold mb-1">
+                @(Model.KaliciSilinebilirMi ? "Hizmeti Kalıcı Olarak Sil" : "Hizmeti Pasife Al")
+            </h1>
+            <p class="text-muted small mb-0">
+                <strong>@Model.KlinikAdi</strong> bünyesindeki <strong>@Model.Ad</strong> hizmeti için onay gerekiyor.
+            </p>
+        </div>
+
+        <div class="row g-2 text-center mb-4">
+            <div class="col-4">
+                <div class="p-2.5 rounded-3 bg-light border">
+                    <span class="text-muted d-block small">Süre</span>
+                    <strong class="fs-6">@Model.SureDakika dk</strong>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="p-2.5 rounded-3 bg-light border">
+                    <span class="text-muted d-block small">Ücret</span>
+                    <strong class="fs-6 text-primary">@Model.Ucret.ToString("N2", trKultur) ₺</strong>
+                </div>
+            </div>
+            <div class="col-4">
+                <div class="p-2.5 rounded-3 bg-light border">
+                    <span class="text-muted d-block small">Randevular</span>
+                    <strong class="fs-6">@Model.RandevuSayisi</strong>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.KaliciSilinebilirMi)
+        {
+            <div class="alert alert-danger border-0 rounded-4 small">
+                <i class="bi bi-trash3-fill me-1"></i>
+                Bu hizmete bağlı hiçbir randevu kaydı bulunmadığı için onayladığınızda hizmet tanımı ve hekim eşleştirmeleri <strong>kalıcı olarak silinecektir</strong>.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning border-0 rounded-4 small">
+                <i class="bi bi-shield-exclamation me-1"></i>
+                Bu hizmete bağlı <strong>@Model.RandevuSayisi randevu</strong> bulunduğu için geçmiş ciro raporlarının bozulmaması adına hizmet kalıcı silinmeyecek, <strong>Pasif</strong> duruma alınacaktır.
+            </div>
+        }
+
+        <form asp-controller="Hizmet" asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex justify-content-end gap-2 pt-2">
+            <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@Model.KlinikId" class="btn btn-vetoli-soft">Vazgeç</a>
+            <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">
+                <i class="bi @(Model.KaliciSilinebilirMi ? "bi-trash3" : "bi-pause-circle") me-1"></i>
+                @(Model.KaliciSilinebilirMi ? "Evet, Kalıcı Olarak Sil" : "Evet, Hizmeti Pasife Al")
+            </button>
+        </form>
+    </div>
+</div>
+

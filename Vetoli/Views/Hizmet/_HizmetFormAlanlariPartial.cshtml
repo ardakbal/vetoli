@@ -1,0 +1,90 @@
+@model HizmetFormVM
+
+<input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="KlinikId" />
+<div asp-validation-summary="ModelOnly"></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-6">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" placeholder="Örn: Genel Muayene, Karma Aşı, Diş Temizliği, Kısırlaştırma" />
+        <span asp-validation-for="Ad"></span>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-3">
+        <label asp-for="SureDakika" class="form-label"></label>
+        <div class="input-group">
+            <input asp-for="SureDakika" type="number" min="5" max="480" step="5" class="form-control" placeholder="30" />
+            <span class="input-group-text phone-prefix">dk</span>
+        </div>
+        <span asp-validation-for="SureDakika"></span>
+    </div>
+
+    <div class="col-12 col-sm-6 col-md-3">
+        <label asp-for="Ucret" class="form-label"></label>
+        <div class="input-group">
+            <!-- Türkçe virgüllü ondalık desteği (örn: 750 veya 1250,50) için type="text" + dogrulama-tr.js (Hafta 6 §4.4) -->
+            <input asp-for="Ucret" asp-format="{0:0.##}" type="text" inputmode="decimal" class="form-control" placeholder="Örn: 750,50" />
+            <span class="input-group-text phone-prefix">₺</span>
+        </div>
+        <span asp-validation-for="Ucret"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Aciklama" class="form-label"></label>
+        <textarea asp-for="Aciklama" rows="2" class="form-control" placeholder="Muayene kapsamı, ön hazırlık veya operasyon detayları..."></textarea>
+        <span asp-validation-for="Aciklama"></span>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check form-switch p-2.5 px-4 rounded-3 bg-light border mb-0">
+            <input asp-for="AktifMi" class="form-check-input" role="switch" />
+            <label asp-for="AktifMi" class="form-check-label small fw-semibold text-dark ms-1"></label>
+        </div>
+    </div>
+</div>
+
+<!-- Çoka-Çok (VeterinerHizmet): Bu Hizmeti Verebilen Klinik Hekimleri -->
+<div class="p-3 p-md-4 rounded-4 mb-4" style="background-color: #F8FAFC; border: 1px solid #E2E8F0;">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <div>
+            <label class="form-label mb-0 fw-bold text-dark">
+                <i class="bi bi-person-check text-primary me-1"></i> Bu Hizmeti Verebilen Klinik Hekimleri
+            </label>
+            <small class="text-muted d-block">Seçilen hekimler akıllı randevu ve MCP uygun saat sorgularında bu hizmet için listelenir.</small>
+        </div>
+    </div>
+
+    @if (Model.KlinikHekimleri.Count == 0)
+    {
+        <div class="small text-muted mt-2">
+            Bu klinikte henüz aktif veteriner hekim bulunmuyor. Hekim tanımlamalarını Faz 5 hekim modülünden de eşleştirebilirsiniz.
+        </div>
+    }
+    else
+    {
+        <div class="row g-2 mt-1">
+            @foreach (var hekim in Model.KlinikHekimleri)
+            {
+                var seciliMi = Model.SeciliVeterinerIdleri.Contains(hekim.VeterinerId);
+                var checkboxId = $"hekimSecim_{hekim.VeterinerId}";
+
+                <div class="col-12 col-md-6">
+                    <label for="@checkboxId" class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center gap-2.5 w-100" style="cursor: pointer;">
+                        <input type="checkbox"
+                               class="form-check-input mt-0"
+                               id="@checkboxId"
+                               name="SeciliVeterinerIdleri"
+                               value="@hekim.VeterinerId"
+                               @(seciliMi ? "checked" : null) />
+                        <span class="d-flex flex-column">
+                            <strong class="small text-dark">@hekim.AdSoyadUnvan</strong>
+                            <small class="text-muted" style="font-size: 0.75rem;">@hekim.UzmanlikAlani</small>
+                        </span>
+                    </label>
+                </div>
+            }
+        </div>
+    }
+</div>
+

@@ -1,0 +1,42 @@
+@model HizmetFormVM
+@{
+    ViewData["Title"] = $"Yeni Hizmet Ekle — {Model.KlinikAdi}";
+}
+
+<div class="mb-3">
+    <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@Model.KlinikId" class="small fw-semibold text-secondary">
+        <i class="bi bi-arrow-left me-1"></i> @Model.KlinikAdi Detayına Dön
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-8">
+        <div class="vetoli-card">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom">
+                <span class="brand-icon-box-solid">
+                    <i class="bi bi-plus-circle"></i>
+                </span>
+                <div>
+                    <h1 class="h4 brand-font fw-bold mb-0">Yeni Klinik Hizmeti Tanımla</h1>
+                    <p class="text-muted small mb-0"><strong>@Model.KlinikAdi</strong> bünyesinde sunulacak işlemin süresini, ücretini ve yetkili hekimlerini belirleyin.</p>
+                </div>
+            </div>
+
+            <form asp-controller="Hizmet" asp-action="Ekle" method="post" novalidate>
+                <partial name="_HizmetFormAlanlariPartial" model="Model" />
+
+                <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top">
+                    <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@Model.KlinikId" class="btn btn-vetoli-soft">Vazgeç</a>
+                    <button type="submit" class="btn btn-vetoli-primary rounded-pill px-4">
+                        <i class="bi bi-check2-circle me-1"></i> Hizmeti Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

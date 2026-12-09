@@ -4,6 +4,7 @@
     var aktifModul = Context.Request.Query["ad"].ToString();
 
     bool PanelAktifMi = aktifController == "Home" && aktifAction == "Panel";
+    bool KlinikModuluAktifMi = aktifController == "Klinik" || aktifController == "Hizmet";
     bool AyarlarAktifMi = aktifController == "Account" && (aktifAction == "Ayarlar" || aktifAction == "ProfilGuncelle" || aktifAction == "SifreDegistir");
     bool ModulAktifMi(string ad) => aktifController == "Home" && aktifAction == "ModulBilgi" && string.Equals(aktifModul, ad, StringComparison.OrdinalIgnoreCase);
 }
@@ -72,8 +73,8 @@
                     </span>
                 </a>
 
-                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Klinik"
-                   class="sidebar-nav-link @(ModulAktifMi("Klinik") ? "active" : "")">
+                <a asp-controller="Klinik" asp-action="Index"
+                   class="sidebar-nav-link @(KlinikModuluAktifMi ? "active" : "")">
                     <span class="d-flex align-items-center gap-2">
                         <i class="bi bi-hospital nav-icon"></i>
                         <span>Klinikler &amp; Hizmetler</span>

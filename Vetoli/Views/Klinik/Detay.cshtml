@@ -1,0 +1,262 @@
+@model KlinikDetayVM
+@using System.Globalization
+@{
+    ViewData["Title"] = $"{Model.Ad} — Klinik ve Hizmet Detayı";
+    var trKultur = new CultureInfo("tr-TR");
+}
+
+<!-- Üst Geri Dönüş ve Klinik Başlık Kartı -->
+<div class="mb-3">
+    <a asp-controller="Klinik" asp-action="Index" class="small fw-semibold text-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Tüm Kliniklere Dön
+    </a>
+</div>
+
+<div class="vetoli-card mb-4">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-start justify-content-between gap-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-1.5">
+                    <i class="bi bi-geo-alt-fill me-1"></i>@(string.IsNullOrWhiteSpace(Model.Ilce) ? Model.Sehir : $"{Model.Ilce} / {Model.Sehir}")
+                </span>
+                @if (Model.AktifMi)
+                {
+                    <span class="badge rounded-pill bg-success-subtle text-success px-3 py-1.5">
+                        <i class="bi bi-check-circle-fill me-1"></i> Aktif Klinik
+                    </span>
+                }
+                else
+                {
+                    <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-1.5">
+                        <i class="bi bi-pause-circle-fill me-1"></i> Pasif Klinik
+                    </span>
+                }
+                @if (Model.KullaniciVarsayilanKlinikMi)
+                {
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-1.5">
+                        Varsayılan Sağlık Merkezim
+                    </span>
+                }
+            </div>
+
+            <h1 class="h3 brand-font fw-bold mb-2">@Model.Ad</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.Aciklama))
+            {
+                <p class="text-muted mb-3" style="max-width: 760px;">@Model.Aciklama</p>
+            }
+
+            <div class="d-flex flex-wrap gap-3 small text-secondary">
+                <span><i class="bi bi-clock text-primary me-1"></i><strong>Mesai:</strong> @Model.CalismaSaatleri</span>
+                <span><i class="bi bi-telephone text-primary me-1"></i><strong>Telefon:</strong> @Model.Telefon</span>
+                @if (!string.IsNullOrWhiteSpace(Model.Eposta))
+                {
+                    <span><i class="bi bi-envelope text-primary me-1"></i><strong>E-posta:</strong> @Model.Eposta</span>
+                }
+                <span><i class="bi bi-person-check text-primary me-1"></i><strong>Klinik Yöneticisi:</strong> @Model.YoneticiAdSoyad</span>
+            </div>
+            <div class="small text-muted mt-1">
+                <i class="bi bi-pin-map text-primary me-1"></i><strong>Adres:</strong> @Model.Adres
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if (Model.KullaniciYonetebilirMi)
+            {
+                <a asp-controller="Hizmet" asp-action="Ekle" asp-route-klinikId="@Model.Id" class="btn btn-vetoli-primary rounded-pill">
+                    <i class="bi bi-plus-circle me-1"></i> Yeni Hizmet Ekle
+                </a>
+                <a asp-controller="Klinik" asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-vetoli-soft">
+                    <i class="bi bi-pencil me-1"></i> Kliniği Düzenle
+                </a>
+                <a asp-controller="Klinik" asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger rounded-pill px-3 py-2 fw-semibold" style="font-size: 0.9rem;">
+                    <i class="bi bi-trash3 me-1"></i> Sil
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Randevu" class="btn btn-vetoli-primary rounded-pill">
+                    <i class="bi bi-calendar2-plus me-1"></i> Bu Klinikten Randevu Al
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- İki Sütunlu Bento: Sol Sunulan Hizmetler (CRUD) | Sağ Hekim Kadrosu -->
+<div class="row g-4 align-items-start">
+    <!-- Sol Sütun: Kliniğin Sunduğu Hizmetler, Süreler ve Ücretler -->
+    <div class="col-12 col-xl-8">
+        <section class="vetoli-card">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                <div class="d-flex align-items-center gap-2.5">
+                    <span class="icon-badge-primary">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                    </span>
+                    <div>
+                        <h2 class="h5 brand-font fw-bold mb-0">Sunulan Hizmetler, Süreler ve Ücret Tarifesi</h2>
+                        <small class="text-muted">Randevu çakışma kontrolü her hizmetin işlem süresini (dakika) esas alır</small>
+                    </div>
+                </div>
+
+                @if (Model.KullaniciYonetebilirMi)
+                {
+                    <a asp-controller="Hizmet" asp-action="Ekle" asp-route-klinikId="@Model.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                        <i class="bi bi-plus-lg me-1"></i> Hizmet Tanımla
+                    </a>
+                }
+            </div>
+
+            @if (Model.Hizmetler.Count == 0)
+            {
+                <div class="p-4 rounded-4 bg-light border text-center">
+                    <i class="bi bi-journal-medical fs-2 text-primary d-block mb-2"></i>
+                    <h3 class="h6 brand-font fw-bold mb-1">Henüz Hizmet Tanımlanmamış</h3>
+                    <p class="text-muted small mb-3">Bu kliniğin randevu kabul edebilmesi için muayene, aşı veya bakım hizmetleri eklenmelidir.</p>
+                    @if (Model.KullaniciYonetebilirMi)
+                    {
+                        <a asp-controller="Hizmet" asp-action="Ekle" asp-route-klinikId="@Model.Id" class="btn btn-vetoli-primary rounded-pill px-4">
+                            <i class="bi bi-plus-circle me-1"></i> İlk Hizmeti Ekle
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light small text-uppercase text-muted">
+                            <tr>
+                                <th>Hizmet &amp; Açıklama</th>
+                                <th class="text-center">Süre</th>
+                                <th>Yetkili Hekimler</th>
+                                <th class="text-end">Ücret</th>
+                                @if (Model.KullaniciYonetebilirMi)
+                                {
+                                    <th class="text-end">İşlemler</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var hizmet in Model.Hizmetler)
+                            {
+                                <tr class="@(!hizmet.AktifMi ? "opacity-75" : "")">
+                                    <td style="min-width: 220px;">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <strong class="text-dark">@hizmet.Ad</strong>
+                                            @if (!hizmet.AktifMi)
+                                            {
+                                                <span class="badge rounded-pill bg-danger-subtle text-danger">Pasif</span>
+                                            }
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(hizmet.Aciklama))
+                                        {
+                                            <small class="text-muted d-block">@hizmet.Aciklama</small>
+                                        }
+                                    </td>
+
+                                    <td class="text-center text-nowrap">
+                                        <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-2.5 py-1.5">
+                                            <i class="bi bi-stopwatch me-1"></i>@hizmet.SureDakika dk
+                                        </span>
+                                    </td>
+
+                                    <td style="min-width: 170px;">
+                                        @if (hizmet.YetkiliHekimAdlari.Count == 0)
+                                        {
+                                            <span class="text-muted small">Henüz atanmadı</span>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex flex-wrap gap-1">
+                                                @foreach (var hekimAdi in hizmet.YetkiliHekimAdlari)
+                                                {
+                                                    <span class="badge bg-light text-secondary border fw-medium">@hekimAdi</span>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
+
+                                    <td class="text-end text-nowrap fw-bold text-primary">
+                                        @hizmet.Ucret.ToString("N2", trKultur) ₺
+                                    </td>
+
+                                    @if (Model.KullaniciYonetebilirMi)
+                                    {
+                                        <td class="text-end text-nowrap">
+                                            <a asp-controller="Hizmet" asp-action="Duzenle" asp-route-id="@hizmet.Id"
+                                               class="btn btn-sm btn-light border rounded-pill px-2.5 me-1" title="Hizmeti Düzenle">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-controller="Hizmet" asp-action="Sil" asp-route-id="@hizmet.Id"
+                                               class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Hizmeti Sil">
+                                                <i class="bi bi-trash3"></i>
+                                            </a>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+
+    <!-- Sağ Sütun: Klinikteki Veteriner Hekim Kadrosu (1-N İlişki) -->
+    <div class="col-12 col-xl-4">
+        <section class="vetoli-card">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                <div class="d-flex align-items-center gap-2.5">
+                    <span class="icon-badge-cyan">
+                        <i class="bi bi-people"></i>
+                    </span>
+                    <div>
+                        <h2 class="h5 brand-font fw-bold mb-0">Hekim Kadrosu</h2>
+                        <small class="text-muted">Klinikte görev yapan veterinerler</small>
+                    </div>
+                </div>
+                <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1 fw-bold">
+                    @Model.Veterinerler.Count Hekim
+                </span>
+            </div>
+
+            @if (Model.Veterinerler.Count == 0)
+            {
+                <div class="p-3 rounded-4 bg-light border text-center text-muted small">
+                    Bu klinikte henüz tanımlı veteriner hekim kaydı bulunmuyor. (Faz 5 kapsamında hekim ve müsaitlik yönetimi eklenecektir.)
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var hekim in Model.Veterinerler)
+                    {
+                        <div class="pet-bento-item">
+                            <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                                <div>
+                                    <strong class="text-dark d-block">@hekim.UnvanAdSoyad</strong>
+                                    <span class="text-primary small fw-semibold">@hekim.UzmanlikAlani</span>
+                                </div>
+                                @if (!hekim.AktifMi)
+                                {
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger">Pasif</span>
+                                }
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(hekim.Biyografi))
+                            {
+                                <p class="text-muted small mb-2">@hekim.Biyografi</p>
+                            }
+
+                            <div class="d-flex align-items-center justify-content-between pt-2 border-top small text-muted">
+                                <span><i class="bi bi-clock me-1"></i>@hekim.CalismaSaatleri</span>
+                                <span class="badge bg-light text-dark border">@hekim.VerilenHizmetSayisi Hizmet Yetkisi</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
