@@ -1,0 +1,90 @@
+@model VeterinerMusaitlikFormVM
+@{
+    ViewData["Title"] = $"{Model.HekimUnvanAdSoyad} — Haftalık Müsaitlik Saatleri";
+}
+
+<div class="mb-3">
+    <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@Model.VeterinerId" class="small fw-semibold text-secondary">
+        <i class="bi bi-arrow-left me-1"></i> @Model.HekimUnvanAdSoyad Profiline Dön
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-9">
+        <div class="vetoli-card">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="brand-icon-box-solid">
+                        <i class="bi bi-calendar2-week"></i>
+                    </span>
+                    <div>
+                        <h1 class="h4 brand-font fw-bold mb-0">Haftalık Müsaitlik ve Mesai Saatleri</h1>
+                        <p class="text-muted small mb-0">
+                            <strong>@Model.HekimUnvanAdSoyad</strong> — @Model.KlinikAdi
+                        </p>
+                    </div>
+                </div>
+
+                <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2">
+                    <i class="bi bi-clock me-1"></i> Klinik Açık Saatler: @Model.KlinikAcilisSaati.ToString(@"hh\:mm") - @Model.KlinikKapanisSaati.ToString(@"hh\:mm")
+                </span>
+            </div>
+
+            <div class="p-3 rounded-4 bg-light border small text-secondary mb-4">
+                <i class="bi bi-info-circle text-primary me-1"></i>
+                Akıllı randevu sistemi ve <code>VetolAI</code> uygun saat hesaplamaları, yalnızca burada <strong>Randevuya Açık</strong> olarak işaretlediğiniz günleri ve saat aralıklarını esas alır.
+            </div>
+
+            <form asp-controller="Veteriner" asp-action="Musaitlik" asp-route-id="@Model.VeterinerId" method="post" novalidate>
+                <input type="hidden" asp-for="VeterinerId" />
+                <input type="hidden" asp-for="KlinikId" />
+                <div asp-validation-summary="ModelOnly"></div>
+
+                <div class="d-flex flex-column gap-2.5 mb-4">
+                    @for (int i = 0; i < Model.Gunler.Count; i++)
+                    {
+                        <div class="p-3 rounded-4 border bg-white" data-musaitlik-satir>
+                            <input type="hidden" asp-for="Gunler[i].Gun" />
+                            <input type="hidden" asp-for="Gunler[i].GunAdi" />
+
+                            <div class="row g-3 align-items-center">
+                                <div class="col-12 col-md-4">
+                                    <div class="form-check form-switch d-flex align-items-center gap-2 mb-0">
+                                        <input asp-for="Gunler[i].AktifMi" class="form-check-input mt-0" role="switch" data-gun-aktif style="width: 2.5em; height: 1.3em;" />
+                                        <label asp-for="Gunler[i].AktifMi" class="form-check-label fw-bold text-dark ms-1">
+                                            @Model.Gunler[i].GunAdi
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-6 col-md-4">
+                                    <label asp-for="Gunler[i].BaslangicSaati" class="form-label small text-muted mb-1">Başlangıç Saati</label>
+                                    <input asp-for="Gunler[i].BaslangicSaati" type="time" class="form-control" />
+                                    <span asp-validation-for="Gunler[i].BaslangicSaati"></span>
+                                </div>
+
+                                <div class="col-6 col-md-4">
+                                    <label asp-for="Gunler[i].BitisSaati" class="form-label small text-muted mb-1">Bitiş Saati</label>
+                                    <input asp-for="Gunler[i].BitisSaati" type="time" class="form-control" />
+                                    <span asp-validation-for="Gunler[i].BitisSaati"></span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top">
+                    <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@Model.VeterinerId" class="btn btn-vetoli-soft">Vazgeç</a>
+                    <button type="submit" class="btn btn-vetoli-primary rounded-pill px-4">
+                        <i class="bi bi-check2-circle me-1"></i> Haftalık Takvimi Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

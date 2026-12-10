@@ -1,0 +1,128 @@
+@model VeterinerDuzenleVM
+@using System.Globalization
+@{
+    ViewData["Title"] = $"{Model.HekimAdSoyad} — Hekim Profili Düzenle";
+    var trKultur = new CultureInfo("tr-TR");
+}
+
+<div class="mb-3">
+    <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@Model.Id" class="small fw-semibold text-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Hekim Profiline Dön
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-9">
+        <div class="vetoli-card">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 mb-4 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="icon-badge-primary">
+                        <i class="bi bi-pencil-square"></i>
+                    </span>
+                    <div>
+                        <h1 class="h4 brand-font fw-bold mb-0">Hekim Uzmanlık ve Hizmet Yetkilerini Düzenle</h1>
+                        <p class="text-muted small mb-0">
+                            <strong>@Model.HekimAdSoyad</strong> (@Model.HekimEposta) — @Model.KlinikAdi
+                        </p>
+                    </div>
+                </div>
+
+                <a asp-controller="Veteriner" asp-action="Musaitlik" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                    <i class="bi bi-calendar2-week me-1"></i> Gün Bazlı Müsaitlik Saatleri
+                </a>
+            </div>
+
+            <form asp-controller="Veteriner" asp-action="Duzenle" asp-route-id="@Model.Id" method="post" novalidate>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="KlinikId" />
+                <div asp-validation-summary="ModelOnly"></div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Unvan" class="form-label"></label>
+                        <input asp-for="Unvan" class="form-control" />
+                        <span asp-validation-for="Unvan"></span>
+                    </div>
+
+                    <div class="col-12 col-md-8">
+                        <label asp-for="UzmanlikAlani" class="form-label"></label>
+                        <input asp-for="UzmanlikAlani" class="form-control" />
+                        <span asp-validation-for="UzmanlikAlani"></span>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <label asp-for="CalismaBaslangic" class="form-label"></label>
+                        <input asp-for="CalismaBaslangic" type="time" class="form-control" />
+                        <span asp-validation-for="CalismaBaslangic"></span>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <label asp-for="CalismaBitis" class="form-label"></label>
+                        <input asp-for="CalismaBitis" type="time" class="form-control" />
+                        <span asp-validation-for="CalismaBitis"></span>
+                    </div>
+
+                    @if (Model.AktiflikDegistirebilirMi)
+                    {
+                        <div class="col-12 col-md-6 d-flex align-items-end">
+                            <div class="form-check form-switch p-2.5 px-4 rounded-3 bg-light border w-100 mb-0">
+                                <input asp-for="AktifMi" class="form-check-input" role="switch" />
+                                <label asp-for="AktifMi" class="form-check-label small fw-semibold text-dark ms-1"></label>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="col-12">
+                        <label asp-for="Biyografi" class="form-label"></label>
+                        <textarea asp-for="Biyografi" rows="3" class="form-control"></textarea>
+                        <span asp-validation-for="Biyografi"></span>
+                    </div>
+                </div>
+
+                <!-- Çoka-Çok: Verebildiği Hizmetler -->
+                <div class="p-3 p-md-4 rounded-4 mb-4" style="background-color: #F8FAFC; border: 1px solid #E2E8F0;">
+                    <label class="form-label fw-bold text-dark mb-1">
+                        <i class="bi bi-clipboard2-check text-primary me-1"></i> Verebildiği Klinik Hizmetleri
+                    </label>
+                    <small class="text-muted d-block mb-2">Hekimin hasta kabul edebileceği aktif klinik hizmetlerini işaretleyin.</small>
+
+                    @if (Model.KlinikHizmetleri.Count == 0)
+                    {
+                        <div class="small text-muted">Bu klinikte henüz aktif bir hizmet tanımlanmamış.</div>
+                    }
+                    else
+                    {
+                        <div class="row g-2">
+                            @foreach (var h in Model.KlinikHizmetleri)
+                            {
+                                var seciliMi = Model.SeciliHizmetIdleri.Contains(h.HizmetId);
+                                var hId = $"duzenleHizmet_{h.HizmetId}";
+                                <div class="col-12 col-md-6">
+                                    <label for="@hId" class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center justify-content-between gap-2 w-100" style="cursor: pointer;">
+                                        <span class="d-flex align-items-center gap-2">
+                                            <input type="checkbox" id="@hId" name="SeciliHizmetIdleri" value="@h.HizmetId" class="form-check-input mt-0" @(seciliMi ? "checked" : null) />
+                                            <strong class="small text-dark">@h.Ad</strong>
+                                        </span>
+                                        <span class="small text-muted">@h.SureDakika dk • @h.Ucret.ToString("N2", trKultur) ₺</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top">
+                    <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-vetoli-soft">Vazgeç</a>
+                    <button type="submit" class="btn btn-vetoli-primary rounded-pill px-4">
+                        <i class="bi bi-check-circle me-1"></i> Değişiklikleri Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

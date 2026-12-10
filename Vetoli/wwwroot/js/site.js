@@ -117,4 +117,57 @@ document.addEventListener("DOMContentLoaded", function () {
             okuyucu.readAsDataURL(dosya);
         });
     }
+
+    // 5. Veteriner Ekle ekranında "Yeni Kullanıcı" / "Kayıtlı Kullanıcı" mod geçişi
+    var kayitModuRadyolar = document.querySelectorAll("input[name='KayitModu']");
+    var yeniKullaniciBolumu = document.getElementById("yeniKullaniciBolumu");
+    var mevcutKullaniciBolumu = document.getElementById("mevcutKullaniciBolumu");
+
+    if (kayitModuRadyolar.length > 0 && yeniKullaniciBolumu && mevcutKullaniciBolumu) {
+        var modGorunumunuGuncelle = function () {
+            var secili = document.querySelector("input[name='KayitModu']:checked");
+            var mod = secili ? secili.value : "YeniKullanici";
+            if (mod === "MevcutKullanici") {
+                yeniKullaniciBolumu.classList.add("d-none");
+                mevcutKullaniciBolumu.classList.remove("d-none");
+            } else {
+                yeniKullaniciBolumu.classList.remove("d-none");
+                mevcutKullaniciBolumu.classList.add("d-none");
+            }
+        };
+        modGorunumunuGuncelle();
+        kayitModuRadyolar.forEach(function (r) {
+            r.addEventListener("change", modGorunumunuGuncelle);
+        });
+    }
+
+    var kendiEpostamiDoldurBtn = document.getElementById("btnKendiEpostamiDoldur");
+    var mevcutEpostaInput = document.getElementById("MevcutKullaniciEposta");
+    if (kendiEpostamiDoldurBtn && mevcutEpostaInput) {
+        kendiEpostamiDoldurBtn.addEventListener("click", function () {
+            var eposta = kendiEpostamiDoldurBtn.getAttribute("data-eposta");
+            if (eposta) {
+                mevcutEpostaInput.value = eposta;
+            }
+        });
+    }
+
+    // 6. Haftalık Müsaitlik tablosunda kapalı günlerin saat kutularını görsel olarak soluklaştır
+    document.querySelectorAll("[data-musaitlik-satir]").forEach(function (satir) {
+        var anahtar = satir.querySelector("[data-gun-aktif]");
+        var saatGirdileri = satir.querySelectorAll("input[type='time']");
+        if (!anahtar) return;
+
+        var satirDurumunuGuncelle = function () {
+            if (anahtar.checked) {
+                satir.classList.remove("opacity-50");
+                saatGirdileri.forEach(function (inp) { inp.readOnly = false; });
+            } else {
+                satir.classList.add("opacity-50");
+                saatGirdileri.forEach(function (inp) { inp.readOnly = true; });
+            }
+        };
+        satirDurumunuGuncelle();
+        anahtar.addEventListener("change", satirDurumunuGuncelle);
+    });
 });

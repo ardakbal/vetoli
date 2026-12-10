@@ -65,6 +65,9 @@
                 <a asp-controller="Hizmet" asp-action="Ekle" asp-route-klinikId="@Model.Id" class="btn btn-vetoli-primary rounded-pill">
                     <i class="bi bi-plus-circle me-1"></i> Yeni Hizmet Ekle
                 </a>
+                <a asp-controller="Veteriner" asp-action="Ekle" asp-route-klinikId="@Model.Id" class="btn btn-outline-primary rounded-pill px-3 py-2 fw-semibold" style="font-size: 0.9rem;">
+                    <i class="bi bi-person-plus me-1"></i> Hekim Ekle
+                </a>
                 <a asp-controller="Klinik" asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-vetoli-soft">
                     <i class="bi bi-pencil me-1"></i> Kliniği Düzenle
                 </a>
@@ -215,15 +218,31 @@
                         <small class="text-muted">Klinikte görev yapan veterinerler</small>
                     </div>
                 </div>
-                <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1 fw-bold">
-                    @Model.Veterinerler.Count Hekim
-                </span>
+                @if (Model.KullaniciYonetebilirMi)
+                {
+                    <a asp-controller="Veteriner" asp-action="Ekle" asp-route-klinikId="@Model.Id"
+                       class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1" style="font-size: 0.78rem;">
+                        <i class="bi bi-person-plus me-1"></i> Hekim Ekle
+                    </a>
+                }
+                else
+                {
+                    <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1 fw-bold">
+                        @Model.Veterinerler.Count Hekim
+                    </span>
+                }
             </div>
 
             @if (Model.Veterinerler.Count == 0)
             {
                 <div class="p-3 rounded-4 bg-light border text-center text-muted small">
-                    Bu klinikte henüz tanımlı veteriner hekim kaydı bulunmuyor. (Faz 5 kapsamında hekim ve müsaitlik yönetimi eklenecektir.)
+                    <p class="mb-2">Bu klinikte henüz tanımlı veteriner hekim kaydı bulunmuyor.</p>
+                    @if (Model.KullaniciYonetebilirMi)
+                    {
+                        <a asp-controller="Veteriner" asp-action="Ekle" asp-route-klinikId="@Model.Id" class="btn btn-sm btn-vetoli-primary rounded-pill px-3">
+                            <i class="bi bi-person-plus me-1"></i> İlk Hekimi Tanımla
+                        </a>
+                    }
                 </div>
             }
             else
@@ -234,7 +253,9 @@
                         <div class="pet-bento-item">
                             <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
                                 <div>
-                                    <strong class="text-dark d-block">@hekim.UnvanAdSoyad</strong>
+                                    <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@hekim.Id" class="fw-bold text-dark d-block">
+                                        @hekim.UnvanAdSoyad
+                                    </a>
                                     <span class="text-primary small fw-semibold">@hekim.UzmanlikAlani</span>
                                 </div>
                                 @if (!hekim.AktifMi)
@@ -251,6 +272,24 @@
                             <div class="d-flex align-items-center justify-content-between pt-2 border-top small text-muted">
                                 <span><i class="bi bi-clock me-1"></i>@hekim.CalismaSaatleri</span>
                                 <span class="badge bg-light text-dark border">@hekim.VerilenHizmetSayisi Hizmet Yetkisi</span>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center gap-1.5 mt-2 pt-2 border-top">
+                                <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@hekim.Id"
+                                   class="btn btn-sm btn-light border rounded-pill px-2.5 py-1" style="font-size: 0.75rem;">
+                                    Profil &amp; Saatler
+                                </a>
+                                @if (Model.KullaniciYonetebilirMi)
+                                {
+                                    <a asp-controller="Veteriner" asp-action="Musaitlik" asp-route-id="@hekim.Id"
+                                       class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1" style="font-size: 0.75rem;">
+                                        Müsaitlik
+                                    </a>
+                                    <a asp-controller="Veteriner" asp-action="Duzenle" asp-route-id="@hekim.Id"
+                                       class="btn btn-sm btn-light border rounded-pill px-2 py-1" style="font-size: 0.75rem;" title="Hekimi Düzenle">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                }
                             </div>
                         </div>
                     }

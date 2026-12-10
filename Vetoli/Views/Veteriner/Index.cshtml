@@ -1,0 +1,200 @@
+@model VeterinerListeVM
+@{
+    ViewData["Title"] = "Veteriner Hekimler ve Uzmanlık Alanları";
+}
+
+<!-- Üst Başlık ve Hızlı Hekim Ekleme / Profilim Aksiyonları -->
+<div class="vetoli-ribbon d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <span class="brand-icon-box-solid">
+            <i class="bi bi-person-badge"></i>
+        </span>
+        <div>
+            <h1 class="h4 brand-font fw-bold mb-0">Veteriner Hekimler ve Uzmanlık Alanları</h1>
+            <p class="text-muted small mb-0">Kliniklere, uzmanlık alanlarına ve sundukları hizmetlere göre hekimleri ve müsaitlik takvimlerini inceleyin.</p>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        @if (Model.KullanicininVeterinerIdsi.HasValue)
+        {
+            <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@Model.KullanicininVeterinerIdsi.Value"
+               class="btn btn-vetoli-soft">
+                <i class="bi bi-clock-history me-1 text-primary"></i> Hekim Profilim &amp; Saatlerim
+            </a>
+        }
+
+        @if (Model.YonetilenKlinikler.Count == 1)
+        {
+            <a asp-controller="Veteriner" asp-action="Ekle" asp-route-klinikId="@Model.YonetilenKlinikler[0].Id"
+               class="btn btn-vetoli-primary rounded-pill px-4">
+                <i class="bi bi-person-plus me-1"></i> Kliniğime Hekim Ekle
+            </a>
+        }
+        else if (Model.YonetilenKlinikler.Count > 1)
+        {
+            <div class="dropdown">
+                <button class="btn btn-vetoli-primary rounded-pill px-4 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person-plus me-1"></i> Kliniğe Hekim Ekle
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2">
+                    <li class="px-2 py-1 text-uppercase text-muted fw-bold" style="font-size: 0.68rem;">Hekim Eklenecek Kliniği Seçin</li>
+                    @foreach (var kl in Model.YonetilenKlinikler)
+                    {
+                        <li>
+                            <a class="dropdown-item rounded-3 py-2 small"
+                               asp-controller="Veteriner" asp-action="Ekle" asp-route-klinikId="@kl.Id">
+                                <strong>@kl.Ad</strong> <span class="text-muted">(@kl.Sehir)</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Klinik ve Uzmanlık LINQ Filtreleme Çubuğu -->
+<div class="vetoli-card p-3 p-md-4 mb-4">
+    <form asp-controller="Veteriner" asp-action="Index" method="get" class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="klinikId" class="form-label">Klinik Filtresi</label>
+            <div class="input-icon-group">
+                <i class="bi bi-hospital input-leading-icon"></i>
+                <select id="klinikId" name="klinikId" asp-items="Model.KlinikSecenekleri" class="form-select">
+                    <option value="">Tüm Klinikler (@Model.ToplamAktifKlinikSayisi Aktif Klinik)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-5">
+            <label for="arama" class="form-label">Hekim, Uzmanlık veya Hizmet Ara</label>
+            <div class="input-icon-group">
+                <i class="bi bi-search input-leading-icon"></i>
+                <input type="text" id="arama" name="arama" value="@Model.AramaMetni" class="form-control"
+                       placeholder="Örn: Cerrahi, Dermatoloji, Egzotik, Diş Temizliği..." />
+            </div>
+        </div>
+
+        <div class="col-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-vetoli-primary flex-grow-1">
+                <i class="bi bi-funnel me-1"></i> Filtrele
+            </button>
+            @if (Model.SeciliKlinikId.HasValue || !string.IsNullOrWhiteSpace(Model.AramaMetni))
+            {
+                <a asp-controller="Veteriner" asp-action="Index" class="btn btn-vetoli-soft">Temizle</a>
+            }
+        </div>
+    </form>
+</div>
+
+<!-- Hekim Kartları Listesi -->
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 class="h5 brand-font fw-bold mb-0">
+        <i class="bi bi-people text-primary me-2"></i>Kayıtlı Veteriner Hekimler (@Model.Veterinerler.Count)
+    </h2>
+</div>
+
+@if (Model.Veterinerler.Count == 0)
+{
+    <div class="vetoli-card text-center py-5">
+        <div class="icon-badge-primary mx-auto mb-3" style="width: 56px; height: 56px;">
+            <i class="bi bi-person-exclamation fs-4"></i>
+        </div>
+        <h3 class="h5 brand-font fw-bold mb-1">Arama Kriterlerine Uygun Hekim Bulunamadı</h3>
+        <p class="text-muted small mb-3">Filtreleri temizleyerek tüm kliniklerdeki aktif veteriner hekimleri görüntüleyebilirsiniz.</p>
+        <a asp-controller="Veteriner" asp-action="Index" class="btn btn-vetoli-soft">Tüm Hekimleri Göster</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var hekim in Model.Veterinerler)
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="vetoli-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="profile-avatar-preview" style="width: 56px; height: 56px; font-size: 1.05rem;">
+                                    @if (!string.IsNullOrWhiteSpace(hekim.ProfilFotografYolu))
+                                    {
+                                        <img src="@hekim.ProfilFotografYolu" alt="@hekim.UnvanAdSoyad" />
+                                    }
+                                    else
+                                    {
+                                        @hekim.BasHarfler
+                                    }
+                                </div>
+                                <div>
+                                    <h3 class="h6 brand-font fw-bold mb-0">@hekim.UnvanAdSoyad</h3>
+                                    <span class="text-primary small fw-semibold">@hekim.UzmanlikAlani</span>
+                                </div>
+                            </div>
+
+                            @if (!hekim.AktifMi)
+                            {
+                                <span class="badge rounded-pill bg-danger-subtle text-danger">Pasif</span>
+                            }
+                        </div>
+
+                        <div class="p-2.5 px-3 rounded-3 bg-light small text-secondary mb-3">
+                            <div class="mb-1">
+                                <i class="bi bi-hospital text-primary me-1.5"></i>
+                                <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@hekim.KlinikId" class="fw-semibold text-dark">
+                                    @hekim.KlinikAdi
+                                </a>
+                                <span class="text-muted">(@hekim.SehirIlce)</span>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span><i class="bi bi-clock text-primary me-1.5"></i>@hekim.CalismaSaatleri</span>
+                                <span class="badge bg-white text-dark border">Haftada @hekim.AktifGunSayisi Gün</span>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(hekim.Biyografi))
+                        {
+                            <p class="text-muted small mb-3">@hekim.Biyografi</p>
+                        }
+
+                        <div class="mb-3">
+                            <span class="d-block text-muted fw-semibold mb-1.5" style="font-size: 0.74rem;">VEREBİLDİĞİ HİZMETLER</span>
+                            @if (hekim.VerilenHizmetAdlari.Count == 0)
+                            {
+                                <span class="text-muted small">Henüz hizmet atanmadı</span>
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var hAd in hekim.VerilenHizmetAdlari)
+                                    {
+                                        <span class="badge rounded-pill bg-info-subtle text-info-emphasis fw-medium">@hAd</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 pt-3 border-top">
+                        <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@hekim.Id"
+                           class="btn btn-vetoli-primary rounded-pill flex-grow-1 py-2">
+                            Profil &amp; Müsaitlik
+                        </a>
+                        @if (hekim.KullaniciDuzenleyebilirMi)
+                        {
+                            <a asp-controller="Veteriner" asp-action="Musaitlik" asp-route-id="@hekim.Id"
+                               class="btn btn-light border rounded-pill px-3 py-2" title="Haftalık Müsaitlik Saatleri">
+                                <i class="bi bi-calendar2-week"></i>
+                            </a>
+                            <a asp-controller="Veteriner" asp-action="Duzenle" asp-route-id="@hekim.Id"
+                               class="btn btn-light border rounded-pill px-3 py-2" title="Hekimi Düzenle">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+

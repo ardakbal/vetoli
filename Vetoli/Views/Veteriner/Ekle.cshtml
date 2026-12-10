@@ -1,0 +1,233 @@
+@model VeterinerEkleVM
+@using Vetoli.Services
+@using System.Globalization
+@{
+    ViewData["Title"] = $"Hekim Tanımla — {Model.KlinikAdi}";
+    var trKultur = new CultureInfo("tr-TR");
+}
+
+<div class="mb-3">
+    <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@Model.KlinikId" class="small fw-semibold text-secondary">
+        <i class="bi bi-arrow-left me-1"></i> @Model.KlinikAdi Detayına Dön
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+        <div class="vetoli-card">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom">
+                <span class="brand-icon-box-solid">
+                    <i class="bi bi-person-plus"></i>
+                </span>
+                <div>
+                    <h1 class="h4 brand-font fw-bold mb-0">Klinik Kadrosuna Veteriner Hekim Tanımla</h1>
+                    <p class="text-muted small mb-0">
+                        <strong>@Model.KlinikAdi</strong> (Klinik Mesaisi: @Model.KlinikAcilisSaati.ToString(@"hh\:mm") - @Model.KlinikKapanisSaati.ToString(@"hh\:mm")) için yeni hekim hesabı açın veya mevcut bir hesabı 1-1 hekim olarak bağlayın.
+                    </p>
+                </div>
+            </div>
+
+            <form asp-controller="Veteriner" asp-action="Ekle" method="post" novalidate>
+                <input type="hidden" asp-for="KlinikId" />
+                <div asp-validation-summary="ModelOnly"></div>
+
+                <!-- BÖLÜM 1: KULLANICI HESABI BAĞLAMA YÖNTEMİ (1-1 ApplicationUser <-> Veteriner) -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-dark mb-2">1. Hekim Kullanıcı Hesabı Yöntemi</label>
+                    <div class="row g-2 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label class="p-3 rounded-4 border bg-light d-flex align-items-start gap-2.5 w-100 h-100" style="cursor: pointer;">
+                                <input type="radio" asp-for="KayitModu" value="@VeterinerEkleVM.ModYeniKullanici" class="form-check-input mt-1" />
+                                <span>
+                                    <strong class="d-block text-dark small">Yeni Hekim Hesabı Oluştur</strong>
+                                    <small class="text-muted">Klinikte yeni göreve başlayan hekim için giriş hesabı ve profil oluşturur.</small>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="p-3 rounded-4 border bg-light d-flex align-items-start gap-2.5 w-100 h-100" style="cursor: pointer;">
+                                <input type="radio" asp-for="KayitModu" value="@VeterinerEkleVM.ModMevcutKullanici" class="form-check-input mt-1" />
+                                <span>
+                                    <strong class="d-block text-dark small">Kayıtlı Kullanıcıyı (veya Kendimi) Kadroya Bağla</strong>
+                                    <small class="text-muted">Sistemde hesabı olan bir kullanıcıya <code>Veteriner</code> rolü ve 1-1 hekim profili tanımlar.</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Mod 1 Alanları -->
+                    <div id="yeniKullaniciBolumu" class="p-3 p-md-4 rounded-4 border bg-white">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Ad" class="form-label"></label>
+                                <input asp-for="Ad" class="form-control" placeholder="Örn: Emre" />
+                                <span asp-validation-for="Ad"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Soyad" class="form-label"></label>
+                                <input asp-for="Soyad" class="form-control" placeholder="Örn: Aydın" />
+                                <span asp-validation-for="Soyad"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Eposta" class="form-label"></label>
+                                <input asp-for="Eposta" class="form-control" placeholder="hekim@vetoli.com" />
+                                <span asp-validation-for="Eposta"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Telefon" class="form-label"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text phone-prefix">TR +90</span>
+                                    <input asp-for="Telefon" class="form-control" placeholder="5xx xxx xx xx" />
+                                </div>
+                                <span asp-validation-for="Telefon"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Sifre" class="form-label"></label>
+                                <div class="input-icon-group has-toggle">
+                                    <i class="bi bi-lock input-leading-icon"></i>
+                                    <input asp-for="Sifre" class="form-control" placeholder="En az 3 karakter" />
+                                    <button type="button" class="btn-toggle-pass" data-toggle-password="#Sifre" aria-label="Şifreyi göster/gizle">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Sifre"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="SifreTekrar" class="form-label"></label>
+                                <div class="input-icon-group has-toggle">
+                                    <i class="bi bi-shield-lock input-leading-icon"></i>
+                                    <input asp-for="SifreTekrar" class="form-control" placeholder="Şifreyi tekrar giriniz" />
+                                    <button type="button" class="btn-toggle-pass" data-toggle-password="#SifreTekrar" aria-label="Şifreyi göster/gizle">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="SifreTekrar"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mod 2 Alanları -->
+                    <div id="mevcutKullaniciBolumu" class="p-3 p-md-4 rounded-4 border bg-white d-none">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-12 col-md-8">
+                                <label asp-for="MevcutKullaniciEposta" class="form-label"></label>
+                                <input asp-for="MevcutKullaniciEposta" class="form-control" placeholder="kayitli.kullanici@eposta.com" />
+                                <span asp-validation-for="MevcutKullaniciEposta"></span>
+                            </div>
+                            @if (!Model.OturumdakiKullaniciZatenHekimMi && !string.IsNullOrWhiteSpace(Model.OturumdakiKullaniciEposta))
+                            {
+                                <div class="col-12 col-md-4">
+                                    <button type="button" id="btnKendiEpostamiDoldur" data-eposta="@Model.OturumdakiKullaniciEposta"
+                                            class="btn btn-outline-primary w-100 rounded-3 py-2.5 small fw-semibold">
+                                        <i class="bi bi-person-check me-1"></i> Kendimi Seç (@Model.OturumdakiKullaniciEposta)
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BÖLÜM 2: MESLEKİ UZMANLIK VE HAFTALIK MESAİ BİLGİLERİ -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-dark mb-2">2. Mesleki Uzmanlık ve Çalışma Saatleri</label>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-3">
+                            <label asp-for="Unvan" class="form-label"></label>
+                            <input asp-for="Unvan" class="form-control" placeholder="Vet. Hek. / Uzm. Vet." />
+                            <span asp-validation-for="Unvan"></span>
+                        </div>
+
+                        <div class="col-12 col-md-5">
+                            <label asp-for="UzmanlikAlani" class="form-label"></label>
+                            <input asp-for="UzmanlikAlani" class="form-control" placeholder="Örn: Küçük Hayvan Cerrahisi, Dermatoloji, Egzotik" />
+                            <span asp-validation-for="UzmanlikAlani"></span>
+                        </div>
+
+                        <div class="col-6 col-md-2">
+                            <label asp-for="CalismaBaslangic" class="form-label"></label>
+                            <input asp-for="CalismaBaslangic" type="time" class="form-control" />
+                            <span asp-validation-for="CalismaBaslangic"></span>
+                        </div>
+
+                        <div class="col-6 col-md-2">
+                            <label asp-for="CalismaBitis" class="form-label"></label>
+                            <input asp-for="CalismaBitis" type="time" class="form-control" />
+                            <span asp-validation-for="CalismaBitis"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Biyografi" class="form-label"></label>
+                            <textarea asp-for="Biyografi" rows="2" class="form-control" placeholder="Mezuniyet, klinik deneyim ve özel ilgi alanları..."></textarea>
+                            <span asp-validation-for="Biyografi"></span>
+                        </div>
+                    </div>
+
+                    <!-- Haftalık Çalışma Günleri Seçimi -->
+                    <div class="p-3 rounded-4 bg-light border">
+                        <label class="form-label fw-semibold text-dark mb-2">
+                            <i class="bi bi-calendar2-week text-primary me-1"></i> Aktif Çalışma Günleri (Daha sonra gün bazlı farklı saatler de atayabilirsiniz)
+                        </label>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var gun in VeterinerServisi.HaftaninGunleriSirali)
+                            {
+                                var seciliMi = Model.SeciliGunler != null && Model.SeciliGunler.Contains(gun);
+                                var gunId = $"ekleGun_{(int)gun}";
+                                <label for="@gunId" class="p-2 px-3 rounded-pill bg-white border d-inline-flex align-items-center gap-2 small fw-semibold" style="cursor: pointer;">
+                                    <input type="checkbox" id="@gunId" name="SeciliGunler" value="@gun" class="form-check-input mt-0" @(seciliMi ? "checked" : null) />
+                                    <span>@VeterinerServisi.GunAdiniGetir(gun)</span>
+                                </label>
+                            }
+                        </div>
+                        <span asp-validation-for="SeciliGunler"></span>
+                    </div>
+                </div>
+
+                <!-- BÖLÜM 3: VEREBİLDİĞİ KLİNİK HİZMETLERİ (ÇOKA-ÇOK) -->
+                <div class="p-3 p-md-4 rounded-4 mb-4" style="background-color: #F8FAFC; border: 1px solid #E2E8F0;">
+                    <label class="form-label fw-bold text-dark mb-1">
+                        <i class="bi bi-clipboard2-check text-primary me-1"></i> 3. Hekimin Verebildiği Klinik Hizmetleri
+                    </label>
+                    <small class="text-muted d-block mb-2">Randevu oluşturma ve MCP uygun saat sorgularında hekim yalnızca işaretli hizmetler için önerilir.</small>
+
+                    @if (Model.KlinikHizmetleri.Count == 0)
+                    {
+                        <div class="small text-muted">
+                            Bu klinikte henüz tanımlı aktif hizmet bulunmuyor. Hizmet ekledikten sonra hekimle eşleştirebilirsiniz.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row g-2">
+                            @foreach (var h in Model.KlinikHizmetleri)
+                            {
+                                var seciliMi = Model.SeciliHizmetIdleri.Contains(h.HizmetId);
+                                var hId = $"ekleHizmet_{h.HizmetId}";
+                                <div class="col-12 col-md-6">
+                                    <label for="@hId" class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center justify-content-between gap-2 w-100" style="cursor: pointer;">
+                                        <span class="d-flex align-items-center gap-2">
+                                            <input type="checkbox" id="@hId" name="SeciliHizmetIdleri" value="@h.HizmetId" class="form-check-input mt-0" @(seciliMi ? "checked" : null) />
+                                            <strong class="small text-dark">@h.Ad</strong>
+                                        </span>
+                                        <span class="small text-muted">@h.SureDakika dk • @h.Ucret.ToString("N2", trKultur) ₺</span>
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top">
+                    <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@Model.KlinikId" class="btn btn-vetoli-soft">Vazgeç</a>
+                    <button type="submit" class="btn btn-vetoli-primary rounded-pill px-4">
+                        <i class="bi bi-check2-circle me-1"></i> Hekimi Kadroya Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
