@@ -1,0 +1,51 @@
+@model AsiKaydiFormVM
+
+<input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="EvcilHayvanId" />
+<div asp-validation-summary="ModelOnly"></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <label asp-for="AsiAdi" class="form-label"></label>
+        <input asp-for="AsiAdi" class="form-control" placeholder="Örn: Karma Aşı (1. Doz), Kuduz Aşısı (Yıllık), İç-Dış Parazit Uygulaması" />
+        <span asp-validation-for="AsiAdi"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="YapildigiTarih" class="form-label"></label>
+        <input asp-for="YapildigiTarih" type="date" class="form-control" />
+        <span asp-validation-for="YapildigiTarih"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+        <small class="text-muted" style="font-size: 0.74rem;">Tekrar (rapel) tarihi takvimde otomatik hatırlatılır.</small>
+        <span asp-validation-for="SonrakiDozTarihi"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="VeterinerId" class="form-label"></label>
+        <div class="input-icon-group">
+            <i class="bi bi-person-badge input-leading-icon"></i>
+            <select asp-for="VeterinerId" asp-items="Model.VeterinerSecenekleri" class="form-select">
+                <option value="">-- Hekim belirtilmedi / dış klinik kaydı --</option>
+            </select>
+        </div>
+        <span asp-validation-for="VeterinerId"></span>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check form-switch p-2.5 px-4 rounded-3 bg-light border mb-0">
+            <input asp-for="TamamlandiMi" class="form-check-input" role="switch" />
+            <label asp-for="TamamlandiMi" class="form-check-label small fw-semibold text-dark ms-1"></label>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Notlar" class="form-label"></label>
+        <textarea asp-for="Notlar" rows="3" class="form-control" placeholder="Aşı seri numarası, uygulama sonrası hekim gözlemleri veya dikkat edilmesi gerekenler..."></textarea>
+        <span asp-validation-for="Notlar"></span>
+    </div>
+</div>
+

@@ -1,0 +1,92 @@
+@model EvcilHayvanFormVM
+@{
+    Layout = Model.IlkKayitAdimiMi ? "_AuthLayout" : "_Layout";
+    ViewData["Title"] = "Evcil Hayvan Bilgilerini Kaydet";
+}
+
+<div class="@(Model.IlkKayitAdimiMi ? "container py-4 py-lg-5" : "py-2")">
+    @if (Model.IlkKayitAdimiMi)
+    {
+        <!-- Stitch Screen 2: 3 Adımlı Onboarding Stepper -->
+        <div class="d-flex justify-content-center mb-4">
+            <nav class="stepper-container bg-white border rounded-pill px-4 py-2 shadow-xs" aria-label="Kayıt Adımları">
+                <div class="step-item completed">
+                    <span class="step-circle"><i class="bi bi-check-lg"></i></span>
+                    <span class="step-label">Hesap</span>
+                </div>
+                <div class="step-divider active"></div>
+                <div class="step-item active">
+                    <span class="step-circle">2</span>
+                    <span class="step-label">Evcil Hayvan</span>
+                </div>
+                <div class="step-divider"></div>
+                <div class="step-item upcoming">
+                    <span class="step-circle">3</span>
+                    <span class="step-label">Panel</span>
+                </div>
+            </nav>
+        </div>
+    }
+    else
+    {
+        <div class="mb-3">
+            <a asp-controller="EvcilHayvan" asp-action="Index" class="small fw-semibold text-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Evcil Hayvanlarıma Dön
+            </a>
+        </div>
+    }
+
+    <div class="vetoli-card mx-auto" style="max-width: 680px;">
+        <div class="text-center mb-4">
+            @if (Model.IlkKayitAdimiMi)
+            {
+                <span class="badge rounded-pill badge-hero mb-2">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                    <span>Adım 2 / 3</span>
+                </span>
+            }
+            <h1 class="h3 brand-font fw-bold mb-1">Evcil Hayvanını Tanıyalım</h1>
+            <p class="text-muted small mb-0 mx-auto" style="max-width: 460px;">
+                Aşı takvimi ve randevularını kişiselleştirmek için can dostunun temel sağlık bilgilerini ekle.
+            </p>
+        </div>
+
+        <form asp-controller="EvcilHayvan" asp-action="Ekle" method="post" enctype="multipart/form-data" novalidate>
+            <partial name="_HayvanFormAlanlariPartial" model="Model" />
+
+            <div class="d-flex flex-column-reverse flex-sm-row align-items-center justify-content-between gap-2 mt-4 pt-3 border-top">
+                @if (Model.IlkKayitAdimiMi)
+                {
+                    <a asp-controller="Home" asp-action="Panel" class="btn btn-vetoli-soft w-100 w-sm-auto">
+                        Şimdilik Geç, Panele Git
+                    </a>
+                    <button type="submit" class="btn btn-vetoli-gradient px-4 py-2.5 w-100 w-sm-auto">
+                        <span>Kaydet ve Panele Geç</span>
+                        <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                }
+                else
+                {
+                    <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-vetoli-soft">
+                        <i class="bi bi-arrow-left me-1"></i> Vazgeç
+                    </a>
+                    <button type="submit" class="btn btn-vetoli-primary rounded-pill px-4">
+                        <i class="bi bi-check2-circle me-1"></i> Evcil Hayvanı Kaydet
+                    </button>
+                }
+            </div>
+        </form>
+
+        <div class="text-center mt-4 pt-2 border-top">
+            <small class="text-muted">
+                <i class="bi bi-shield-check text-success me-1"></i>
+                Bilgileriniz yalnızca randevu aldığınız veteriner hekiminizle güvenle paylaşılır.
+            </small>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

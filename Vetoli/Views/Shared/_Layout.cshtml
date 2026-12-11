@@ -4,6 +4,7 @@
     var aktifModul = Context.Request.Query["ad"].ToString();
 
     bool PanelAktifMi = aktifController == "Home" && aktifAction == "Panel";
+    bool EvcilHayvanModuluAktifMi = aktifController == "EvcilHayvan" || aktifController == "Asi";
     bool KlinikModuluAktifMi = aktifController == "Klinik" || aktifController == "Hizmet";
     bool VeterinerModuluAktifMi = aktifController == "Veteriner";
     bool AyarlarAktifMi = aktifController == "Account" && (aktifAction == "Ayarlar" || aktifAction == "ProfilGuncelle" || aktifAction == "SifreDegistir");
@@ -66,8 +67,8 @@
                     </span>
                 </a>
 
-                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="EvcilHayvan"
-                   class="sidebar-nav-link @(ModulAktifMi("EvcilHayvan") ? "active" : "")">
+                <a asp-controller="EvcilHayvan" asp-action="Index"
+                   class="sidebar-nav-link @(EvcilHayvanModuluAktifMi ? "active" : "")">
                     <span class="d-flex align-items-center gap-2">
                         <i class="bi bi-heart-pulse nav-icon"></i>
                         <span>Evcil Hayvanlarım</span>

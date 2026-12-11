@@ -47,8 +47,8 @@ namespace Vetoli.Controllers
                 return View("~/Views/Home/Index.cshtml", girdi);
             }
 
-            TempData["BasariMesaji"] = "Hoş geldiniz! Vetoli hesabınız başarıyla oluşturuldu.";
-            return RedirectToAction("Panel", "Home");
+            TempData["BasariMesaji"] = "Hoş geldiniz! Hesabınız oluşturuldu. Şimdi ilk evcil hayvanınızın bilgilerini ekleyebilirsiniz.";
+            return RedirectToAction("Ekle", "EvcilHayvan", new { ilkKayit = true });
         }
 
         [HttpGet]

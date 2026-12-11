@@ -1,0 +1,44 @@
+@model AsiKaydiFormVM
+@{
+    ViewData["Title"] = $"Yeni Aşı Kaydı Ekle — {Model.EvcilHayvanAdi}";
+}
+
+<div class="mb-3">
+    <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId" class="small fw-semibold text-secondary">
+        <i class="bi bi-arrow-left me-1"></i> @Model.EvcilHayvanAdi Karnesine Dön
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-xl-8">
+        <div class="vetoli-card">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-4 border-bottom">
+                <span class="brand-icon-box-solid">
+                    <i class="bi bi-shield-plus"></i>
+                </span>
+                <div>
+                    <h1 class="h4 brand-font fw-bold mb-0">Yeni Aşı ve Sonraki Doz Kaydı Ekle</h1>
+                    <p class="text-muted small mb-0">
+                        <strong>@Model.EvcilHayvanAdi</strong> (@Model.EvcilHayvanTurIrk) için yapılan veya planlanan aşı bilgisini giriniz.
+                    </p>
+                </div>
+            </div>
+
+            <form asp-controller="Asi" asp-action="Ekle" method="post" novalidate>
+                <partial name="_AsiFormAlanlariPartial" model="Model" />
+
+                <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top">
+                    <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId" class="btn btn-vetoli-soft">Vazgeç</a>
+                    <button type="submit" class="btn btn-vetoli-primary rounded-pill px-4">
+                        <i class="bi bi-check2-circle me-1"></i> Aşı Kaydını Oluştur
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

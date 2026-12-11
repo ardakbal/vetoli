@@ -154,7 +154,7 @@
                 </div>
 
                 <div class="col-12 col-md-6">
-                    <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="EvcilHayvan" class="pet-bento-item d-block h-100 text-dark">
+                    <a asp-controller="EvcilHayvan" asp-action="Index" class="pet-bento-item d-block h-100 text-dark">
                         <div class="d-flex align-items-center gap-2.5 mb-2">
                             <span class="icon-badge-emerald"><i class="bi bi-shield-plus"></i></span>
                             <strong class="brand-font">Hayvan &amp; Aşı Karnesi</strong>
@@ -224,7 +224,8 @@
                 <div class="d-flex flex-column gap-2.5">
                     @foreach (var hayvan in Model.Hayvanlar)
                     {
-                        <div class="pet-bento-item @(hayvan.AktifSeciliMi ? "is-active-pet" : "")">
+                        <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@hayvan.Id"
+                           class="pet-bento-item d-block text-dark @(hayvan.AktifSeciliMi ? "is-active-pet" : "")">
                             <div class="d-flex align-items-center justify-content-between">
                                 <div>
                                     <strong class="text-dark">@hayvan.Ad</strong>
@@ -234,7 +235,7 @@
                                     @hayvan.AsiDurumMetni
                                 </span>
                             </div>
-                        </div>
+                        </a>
                     }
                 </div>
             }

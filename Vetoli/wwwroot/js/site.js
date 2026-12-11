@@ -170,4 +170,53 @@ document.addEventListener("DOMContentLoaded", function () {
         satirDurumunuGuncelle();
         anahtar.addEventListener("change", satirDurumunuGuncelle);
     });
+
+    // 7. Evcil Hayvan formu (Stitch Pet_Register) tür kartı seçici ve fotoğraf canlı önizleme
+    var turGizliGirdi = document.getElementById("Tur");
+    var turKartlari = document.querySelectorAll("[data-species-value]");
+    if (turGizliGirdi && turKartlari.length > 0) {
+        turKartlari.forEach(function (kart) {
+            kart.addEventListener("click", function () {
+                var secilenTur = kart.getAttribute("data-species-value");
+                if (!secilenTur) return;
+                turGizliGirdi.value = secilenTur;
+                turKartlari.forEach(function (k) { k.classList.remove("active"); });
+                kart.classList.add("active");
+            });
+        });
+    }
+
+    var hayvanFotoInput = document.getElementById("Fotograf");
+    var hayvanFotoTetikleyiciler = document.querySelectorAll("[data-trigger-pet-photo]");
+    var hayvanFotoOnizleme = document.getElementById("hayvanFotoOnizleme");
+    var hayvanFotoKaldir = document.getElementById("FotografiKaldir");
+
+    if (hayvanFotoInput && hayvanFotoTetikleyiciler.length > 0) {
+        hayvanFotoTetikleyiciler.forEach(function (tetikleyici) {
+            tetikleyici.addEventListener("click", function () {
+                hayvanFotoInput.click();
+            });
+        });
+    }
+
+    if (hayvanFotoInput && hayvanFotoOnizleme) {
+        hayvanFotoInput.addEventListener("change", function () {
+            if (!hayvanFotoInput.files || hayvanFotoInput.files.length === 0) return;
+            var dosya = hayvanFotoInput.files[0];
+            if (!dosya.type.startsWith("image/")) return;
+
+            var okuyucu = new FileReader();
+            okuyucu.onload = function (e) {
+                hayvanFotoOnizleme.innerHTML = "";
+                var img = document.createElement("img");
+                img.src = e.target.result;
+                img.alt = "Evcil Hayvan Fotoğraf Önizleme";
+                hayvanFotoOnizleme.appendChild(img);
+                if (hayvanFotoKaldir) {
+                    hayvanFotoKaldir.checked = false;
+                }
+            };
+            okuyucu.readAsDataURL(dosya);
+        });
+    }
 });

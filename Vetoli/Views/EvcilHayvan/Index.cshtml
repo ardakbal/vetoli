@@ -1,0 +1,161 @@
+@model EvcilHayvanListeVM
+@using System.Globalization
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım ve Aşı Karneleri";
+    var trKultur = new CultureInfo("tr-TR");
+}
+
+<!-- Üst Başlık ve Yeni Hayvan Ekleme Aksiyonu -->
+<div class="vetoli-ribbon d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <span class="brand-icon-box-solid">
+            <i class="bi bi-heart-pulse"></i>
+        </span>
+        <div>
+            <h1 class="h4 brand-font fw-bold mb-0">Evcil Hayvanlarım ve Dijital Aşı Karneleri</h1>
+            <p class="text-muted small mb-0">Can dostlarınızın medikal profillerini, kilo takibini ve geçmiş/yaklaşan aşı dozlarını yönetin.</p>
+        </div>
+    </div>
+
+    <a asp-controller="EvcilHayvan" asp-action="Ekle" class="btn btn-vetoli-primary rounded-pill px-4">
+        <i class="bi bi-plus-lg me-1"></i> Yeni Evcil Hayvan Ekle
+    </a>
+</div>
+
+<!-- Özet Sayaçlar -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6">
+        <div class="vetoli-card p-3 px-4 d-flex align-items-center gap-3">
+            <span class="icon-badge-cyan">
+                <i class="bi bi-heart-pulse"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Kayıtlı Can Dostum</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.ToplamHayvanSayisi</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6">
+        <div class="vetoli-card p-3 px-4 d-flex align-items-center gap-3">
+            <span class="icon-badge-primary" style="background-color: #FEF3C7; color: #D97706;">
+                <i class="bi bi-shield-plus"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">30 Gün İçinde Yaklaşan Aşı</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.YaklasanAsiSayisi</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Hayvanlar.Count == 0)
+{
+    <div class="vetoli-card text-center py-5">
+        <div class="icon-badge-cyan mx-auto mb-3" style="width: 60px; height: 60px;">
+            <i class="bi bi-heart-pulse fs-3"></i>
+        </div>
+        <h2 class="h5 brand-font fw-bold mb-1">Henüz Kayıtlı Evcil Hayvanınız Yok</h2>
+        <p class="text-muted small mx-auto mb-4" style="max-width: 460px;">
+            Randevu oluşturabilmek ve aşı takvimini başlatabilmek için ilk can dostunuzun profilini hemen ekleyebilirsiniz.
+        </p>
+        <a asp-controller="EvcilHayvan" asp-action="Ekle" class="btn btn-vetoli-primary rounded-pill px-4">
+            <i class="bi bi-plus-lg me-1"></i> İlk Evcil Hayvanımı Ekle
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var hayvan in Model.Hayvanlar)
+        {
+            var basHarf = string.IsNullOrWhiteSpace(hayvan.Ad) ? "P" : hayvan.Ad.Trim()[0].ToString().ToUpper(trKultur);
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="vetoli-card h-100 d-flex flex-column justify-content-between @(hayvan.AktifSeciliMi ? "border-primary-subtle" : "")">
+                    <div>
+                        <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="pet-avatar-circle" style="width: 60px; height: 60px; border-radius: 18px; font-size: 1.3rem;">
+                                    @if (!string.IsNullOrWhiteSpace(hayvan.FotografYolu))
+                                    {
+                                        <img src="@hayvan.FotografYolu" alt="@hayvan.Ad" />
+                                    }
+                                    else
+                                    {
+                                        @basHarf
+                                    }
+                                </div>
+                                <div>
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <h2 class="h5 brand-font fw-bold mb-0">@hayvan.Ad</h2>
+                                        @if (hayvan.AktifSeciliMi)
+                                        {
+                                            <span class="badge rounded-pill bg-info-subtle text-info-emphasis">Aktif Seçili</span>
+                                        }
+                                    </div>
+                                    <span class="text-muted small">@hayvan.Tur • @hayvan.Irk (@hayvan.Cinsiyet)</span>
+                                </div>
+                            </div>
+
+                            @if (!hayvan.AktifSeciliMi)
+                            {
+                                <form asp-controller="Account" asp-action="AktifHayvanSec" method="post">
+                                    <input type="hidden" name="hayvanId" value="@hayvan.Id" />
+                                    <input type="hidden" name="returnUrl" value="/EvcilHayvan" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1" style="font-size: 0.74rem;">
+                                        Aktif Seç
+                                    </button>
+                                </form>
+                            }
+                        </div>
+
+                        <div class="row g-2 text-center mb-3">
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 bg-light">
+                                    <span class="text-muted d-block" style="font-size: 0.68rem;">Yaş</span>
+                                    <strong class="small">@hayvan.YasMetni</strong>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 bg-light">
+                                    <span class="text-muted d-block" style="font-size: 0.68rem;">Kilo</span>
+                                    <strong class="small">@hayvan.Kilo.ToString("0.##", trKultur) kg</strong>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 bg-light">
+                                    <span class="text-muted d-block" style="font-size: 0.68rem;">Çip No</span>
+                                    <strong class="small font-monospace text-truncate d-block">@hayvan.MikrocipMetni</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 px-3 rounded-3 mb-3 d-flex align-items-center justify-content-between small @(hayvan.YaklasanAsiAcilMi ? "bg-warning-subtle text-warning-emphasis" : "bg-light text-secondary")">
+                            <span class="fw-semibold">
+                                <i class="bi bi-shield-plus me-1"></i>@hayvan.YaklasanAsiOzeti
+                            </span>
+                            <span class="badge bg-white text-dark border">@hayvan.ToplamAsiSayisi Aşı</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 pt-2 border-top">
+                        <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@hayvan.Id"
+                           class="btn btn-vetoli-primary rounded-pill flex-grow-1 py-2">
+                            <i class="bi bi-journal-medical me-1"></i> Dijital Karne &amp; Aşılar
+                        </a>
+                        <a asp-controller="EvcilHayvan" asp-action="Duzenle" asp-route-id="@hayvan.Id"
+                           class="btn btn-light border rounded-pill px-3 py-2" title="Profili Düzenle">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a asp-controller="EvcilHayvan" asp-action="Sil" asp-route-id="@hayvan.Id"
+                           class="btn btn-outline-danger rounded-pill px-3 py-2" title="Profili Sil">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+

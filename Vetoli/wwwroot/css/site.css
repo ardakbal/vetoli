@@ -845,6 +845,157 @@ a {
     transition: background-color 0.25s ease;
 }
 
+/* Stitch Screen 2 (Pet_Register) Stepper, Fotoğraf Dropzone ve Tür Seçici Kartları */
+.stepper-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.step-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.step-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+}
+
+.step-item.completed .step-circle {
+    background: #ECFDF5;
+    color: #059669;
+    border: 1.5px solid #10B981;
+}
+
+.step-item.completed .step-label {
+    color: #059669;
+}
+
+.step-item.active .step-circle {
+    background: var(--primary-blue);
+    color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+.step-item.active .step-label {
+    color: var(--primary-blue);
+}
+
+.step-item.upcoming .step-circle {
+    background: var(--surface-low);
+    color: var(--text-muted);
+    border: 1.5px solid var(--border-color);
+}
+
+.step-item.upcoming .step-label {
+    color: var(--text-muted);
+}
+
+.step-divider {
+    width: 28px;
+    height: 2px;
+    background: var(--border-color);
+    border-radius: 2px;
+}
+
+.step-divider.active {
+    background: var(--primary-blue);
+}
+
+.avatar-dropzone {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: var(--soft-cyan-tint);
+    border: 2px dashed var(--turquoise-accent);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.22s ease;
+    color: var(--turquoise-accent);
+}
+
+.avatar-dropzone:hover {
+    background: #E0F2FE;
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+    transform: translateY(-2px);
+}
+
+.avatar-dropzone img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.species-card {
+    border: 1.5px solid var(--border-color);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    background: #FFFFFF;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+}
+
+.species-card:hover {
+    border-color: #93C5FD;
+    background: #F8FAFC;
+}
+
+.species-card.active {
+    border-color: var(--turquoise-accent);
+    background: var(--soft-cyan-tint);
+    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.16);
+}
+
+.species-card .species-icon-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    background: var(--surface-low);
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+}
+
+.species-card.active .species-icon-wrap {
+    background: var(--brand-gradient);
+    color: #FFFFFF;
+}
+
+.species-card .species-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.species-card.active .species-name {
+    color: #0369A1;
+    font-weight: 700;
+}
+
 /* ASP.NET Core MVC & jQuery Unobtrusive Validation Stilleri */
 .input-validation-error {
     border-color: var(--status-rejected) !important;

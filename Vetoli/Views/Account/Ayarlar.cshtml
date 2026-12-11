@@ -99,16 +99,26 @@
                                     </div>
                                 </div>
 
-                                @if (!hayvan.AktifSeciliMi)
-                                {
-                                    <form asp-controller="Account" asp-action="AktifHayvanSec" method="post">
-                                        <input type="hidden" name="hayvanId" value="@hayvan.Id" />
-                                        <input type="hidden" name="returnUrl" value="/Account/Ayarlar" />
-                                        <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1" style="font-size: 0.76rem;">
-                                            Aktif Seç
-                                        </button>
-                                    </form>
-                                }
+                                <div class="d-flex align-items-center gap-1">
+                                    @if (!hayvan.AktifSeciliMi)
+                                    {
+                                        <form asp-controller="Account" asp-action="AktifHayvanSec" method="post">
+                                            <input type="hidden" name="hayvanId" value="@hayvan.Id" />
+                                            <input type="hidden" name="returnUrl" value="/Account/Ayarlar" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1" style="font-size: 0.75rem;">
+                                                Aktif Seç
+                                            </button>
+                                        </form>
+                                    }
+                                    <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@hayvan.Id"
+                                       class="btn btn-sm btn-light border rounded-pill px-2.5 py-1" style="font-size: 0.75rem;" title="Dijital Aşı Karnesi">
+                                        Karne
+                                    </a>
+                                    <a asp-controller="EvcilHayvan" asp-action="Duzenle" asp-route-id="@hayvan.Id"
+                                       class="btn btn-sm btn-light border rounded-pill px-2 py-1" style="font-size: 0.75rem;" title="Profili Düzenle">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
                             </div>
 
                             <div class="row g-2 text-center mt-2 pt-2 border-top">
@@ -129,12 +139,12 @@
                     }
                 }
 
-                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="EvcilHayvan" class="dashed-cta-box">
+                <a asp-controller="EvcilHayvan" asp-action="Ekle" class="dashed-cta-box">
                     <span class="icon-badge-cyan rounded-circle">
                         <i class="bi bi-plus-lg"></i>
                     </span>
                     <span class="fw-bold">+ Yeni Evcil Hayvan Ekle</span>
-                    <small class="text-muted">Fotoğraf, tür, ırk, doğum tarihi ve kilo kayıt ekranı (Faz 6)</small>
+                    <small class="text-muted">Fotoğraf, tür, ırk, doğum tarihi, kilo ve dijital aşı karnesi oluşturun</small>
                 </a>
             </div>
         </section>

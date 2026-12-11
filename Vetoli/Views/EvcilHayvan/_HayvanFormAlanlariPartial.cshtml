@@ -1,0 +1,121 @@
+@model EvcilHayvanFormVM
+@{
+    var turler = new (string Ad, string Ikon)[]
+    {
+        ("Kedi", "bi-heart-fill"),
+        ("Köpek", "bi-shield-shaded"),
+        ("Kuş", "bi-feather"),
+        ("Egzotik", "bi-stars")
+    };
+}
+
+<input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="IlkKayitAdimiMi" />
+<input type="hidden" asp-for="Tur" />
+<div asp-validation-summary="ModelOnly"></div>
+
+<!-- Dairesel Fotoğraf Yükleme Alanı (Stitch Pet_Register) -->
+<div class="d-flex flex-column align-items-center justify-content-center mb-4">
+    <input asp-for="Fotograf" type="file" accept=".jpg,.jpeg,.png,.webp" class="d-none" />
+
+    <div id="hayvanFotoOnizleme" class="avatar-dropzone" data-trigger-pet-photo role="button" tabindex="0" title="Fotoğraf yüklemek için tıklayın">
+        @if (!string.IsNullOrWhiteSpace(Model.MevcutFotografYolu))
+        {
+            <img src="@Model.MevcutFotografYolu" alt="@Model.Ad" />
+        }
+        else
+        {
+            <i class="bi bi-camera fs-2"></i>
+            <span class="fw-semibold mt-1" style="font-size: 0.68rem;">Foto Ekle</span>
+        }
+    </div>
+
+    <button type="button" data-trigger-pet-photo class="btn btn-sm btn-light border rounded-pill px-3 py-1 mt-2 small fw-semibold text-secondary">
+        <i class="bi bi-upload me-1"></i> Fotoğraf Yükle (İsteğe Bağlı — Maks. 3 MB)
+    </button>
+
+    @if (!string.IsNullOrWhiteSpace(Model.MevcutFotografYolu))
+    {
+        <div class="form-check mt-2 mb-0">
+            <input asp-for="FotografiKaldir" class="form-check-input" />
+            <label asp-for="FotografiKaldir" class="form-check-label small text-danger fw-medium"></label>
+        </div>
+    }
+    <span asp-validation-for="Fotograf"></span>
+</div>
+
+<div class="row g-3">
+    <!-- Evcil Hayvan Adı -->
+    <div class="col-12">
+        <label asp-for="Ad" class="form-label"></label>
+        <div class="input-icon-group">
+            <i class="bi bi-tag input-leading-icon"></i>
+            <input asp-for="Ad" class="form-control" placeholder="Örn: Pamuk" />
+        </div>
+        <span asp-validation-for="Ad"></span>
+    </div>
+
+    <!-- Tür Seçici Kartlar (Stitch Pet_Register) -->
+    <div class="col-12">
+        <label class="form-label d-block">Tür</label>
+        <div class="row g-2">
+            @foreach (var tur in turler)
+            {
+                var aktifMi = string.Equals(Model.Tur, tur.Ad, StringComparison.OrdinalIgnoreCase);
+                <div class="col-6 col-sm-3">
+                    <div class="species-card @(aktifMi ? "active" : "")" data-species-value="@tur.Ad">
+                        <span class="species-icon-wrap">
+                            <i class="bi @tur.Ikon"></i>
+                        </span>
+                        <span class="species-name">@tur.Ad</span>
+                    </div>
+                </div>
+            }
+        </div>
+        <span asp-validation-for="Tur"></span>
+    </div>
+
+    <!-- Irk -->
+    <div class="col-12 col-md-6">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" placeholder="Örn: British Shorthair, Golden Retriever" />
+        <span asp-validation-for="Irk"></span>
+    </div>
+
+    <!-- Doğum Tarihi -->
+    <div class="col-12 col-md-6">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input asp-for="DogumTarihi" type="date" class="form-control" />
+        <small class="text-muted" style="font-size: 0.74rem;">Yaklaşık bir tarih de girebilirsiniz.</small>
+        <span asp-validation-for="DogumTarihi"></span>
+    </div>
+
+    <!-- Cinsiyet -->
+    <div class="col-12 col-md-4">
+        <label asp-for="Cinsiyet" class="form-label"></label>
+        <select asp-for="Cinsiyet" class="form-select">
+            <option value="Dişi">Dişi</option>
+            <option value="Erkek">Erkek</option>
+            <option value="Bilinmiyor">Bilinmiyor</option>
+        </select>
+        <span asp-validation-for="Cinsiyet"></span>
+    </div>
+
+    <!-- Kilo (Türkçe Virgüllü Ondalık: type="text" + dogrulama-tr.js) -->
+    <div class="col-12 col-md-4">
+        <label asp-for="Kilo" class="form-label"></label>
+        <div class="input-group">
+            <input asp-for="Kilo" asp-format="{0:0.##}" type="text" inputmode="decimal" class="form-control" placeholder="Örn: 4,2" />
+            <span class="input-group-text phone-prefix">kg</span>
+        </div>
+        <span asp-validation-for="Kilo"></span>
+    </div>
+
+    <!-- Mikroçip No (Opsiyonel) -->
+    <div class="col-12 col-md-4">
+        <label asp-for="MikrocipNo" class="form-label"></label>
+        <input asp-for="MikrocipNo" class="form-control" placeholder="Örn: 990000083719" />
+        <span asp-validation-for="MikrocipNo"></span>
+    </div>
+</div>
+
