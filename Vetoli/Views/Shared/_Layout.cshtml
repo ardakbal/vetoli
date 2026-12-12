@@ -4,9 +4,13 @@
     var aktifModul = Context.Request.Query["ad"].ToString();
 
     bool PanelAktifMi = aktifController == "Home" && aktifAction == "Panel";
+    bool RandevuOlusturAktifMi = aktifController == "Randevu" && aktifAction == "Olustur";
+    bool RandevularimAktifMi = aktifController == "Randevu" && (aktifAction == "Index" || aktifAction == "Detay");
+    bool HekimRandevuAktifMi = aktifController == "Randevu" && (aktifAction == "Yonetim" || aktifAction == "Muayene");
     bool EvcilHayvanModuluAktifMi = aktifController == "EvcilHayvan" || aktifController == "Asi";
     bool KlinikModuluAktifMi = aktifController == "Klinik" || aktifController == "Hizmet";
-    bool VeterinerModuluAktifMi = aktifController == "Veteriner";
+    bool VeterinerModuluAktifMi = aktifController == "Veteriner" && aktifAction != "Profilim";
+    bool HekimProfilimAktifMi = aktifController == "Veteriner" && aktifAction == "Profilim";
     bool AyarlarAktifMi = aktifController == "Account" && (aktifAction == "Ayarlar" || aktifAction == "ProfilGuncelle" || aktifAction == "SifreDegistir");
     bool ModulAktifMi(string ad) => aktifController == "Home" && aktifAction == "ModulBilgi" && string.Equals(aktifModul, ad, StringComparison.OrdinalIgnoreCase);
 }
@@ -59,11 +63,19 @@
                     </span>
                 </a>
 
-                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Randevu"
-                   class="sidebar-nav-link @(ModulAktifMi("Randevu") ? "active" : "")">
+                <a asp-controller="Randevu" asp-action="Olustur"
+                   class="sidebar-nav-link @(RandevuOlusturAktifMi ? "active" : "")">
                     <span class="d-flex align-items-center gap-2">
                         <i class="bi bi-calendar2-plus nav-icon"></i>
                         <span>Randevu Al</span>
+                    </span>
+                </a>
+
+                <a asp-controller="Randevu" asp-action="Index"
+                   class="sidebar-nav-link @(RandevularimAktifMi ? "active" : "")">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-calendar2-check nav-icon"></i>
+                        <span>Randevularım</span>
                     </span>
                 </a>
 
@@ -116,15 +128,18 @@
                 @if (User.IsInRole(Roller.Veteriner))
                 {
                     <a asp-controller="Veteriner" asp-action="Profilim"
-                       class="sidebar-nav-link">
+                       class="sidebar-nav-link @(HekimProfilimAktifMi ? "active" : "")">
                         <span class="d-flex align-items-center gap-2">
                             <i class="bi bi-clock-history nav-icon"></i>
                             <span>Hekim Profilim &amp; Müsaitlik</span>
                         </span>
                     </a>
+                }
 
-                    <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="HekimPaneli"
-                       class="sidebar-nav-link @(ModulAktifMi("HekimPaneli") ? "active" : "")">
+                @if (User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin))
+                {
+                    <a asp-controller="Randevu" asp-action="Yonetim"
+                       class="sidebar-nav-link @(HekimRandevuAktifMi ? "active" : "")">
                         <span class="d-flex align-items-center gap-2">
                             <i class="bi bi-clipboard2-pulse nav-icon"></i>
                             <span>Hekim Randevu &amp; Muayene</span>
@@ -179,7 +194,7 @@
                     <i class="bi bi-stars text-info"></i>
                     <span>VetolAI'ya Sor</span>
                 </a>
-                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Randevu"
+                <a asp-controller="Randevu" asp-action="Olustur"
                    class="btn btn-vetoli-primary rounded-pill d-inline-flex align-items-center gap-1 py-2 px-3">
                     <i class="bi bi-plus-lg"></i>
                     <span class="d-none d-sm-inline">Randevu Al</span>

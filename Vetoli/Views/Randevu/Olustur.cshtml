@@ -1,0 +1,500 @@
+@model RandevuOlusturVM
+@using System.Globalization
+@{
+    ViewData["Title"] = "Yeni Randevu Oluştur";
+    var trKultur = new CultureInfo("tr-TR");
+    var bugun = DateTime.Today;
+    var seciliTarih = Model.Tarih?.Date ?? bugun.AddDays(1);
+    var seciliSaatMetni = Model.Saat.HasValue ? Model.Saat.Value.ToString(@"hh\:mm") : string.Empty;
+}
+
+<!-- Üst Başlık ve Stitch Segmented Pill Sekme Geçişi -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+        <span class="text-uppercase fw-bold small" style="letter-spacing: 0.08em; color: var(--turquoise-dark);">
+            Klinik Randevu Sistemi
+        </span>
+        <h1 class="h3 brand-font fw-bold mb-0 mt-1">Yeni Randevu Oluştur</h1>
+    </div>
+
+    <div class="segmented-tab-bar" role="navigation" aria-label="Randevu Görünümleri">
+        <a asp-controller="Randevu" asp-action="Olustur" class="segmented-tab-link active">
+            <i class="bi bi-calendar2-plus"></i>
+            <span>Randevu Al</span>
+        </a>
+        <a asp-controller="Randevu" asp-action="Index" class="segmented-tab-link">
+            <i class="bi bi-calendar2-check"></i>
+            <span>Randevularım (Bekliyor / Onaylı)</span>
+        </a>
+        @if (Model.YonetimErisimiVarMi)
+        {
+            <a asp-controller="Randevu" asp-action="Yonetim" class="segmented-tab-link">
+                <i class="bi bi-clipboard2-pulse"></i>
+                <span>Hekim / Klinik Onay Paneli</span>
+            </a>
+        }
+    </div>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="mb-3"></div>
+
+<form asp-controller="Randevu" asp-action="Olustur" method="post" id="randevuOlusturFormu" novalidate>
+    <input type="hidden" asp-for="EvcilHayvanId" id="EvcilHayvanId" />
+    <input type="hidden" asp-for="HizmetId" id="HizmetId" />
+    <input type="hidden" asp-for="VeterinerId" id="VeterinerId" />
+    <input type="hidden" asp-for="Saat" id="Saat" value="@seciliSaatMetni" />
+
+    <div class="row g-4 align-items-start mb-4">
+        <!-- Sol Sütun: 4 Numaralı Adım Kartı (Stitch Screen 5) -->
+        <div class="col-12 col-xl-8 d-flex flex-column gap-4">
+
+            <!-- 1. Adım: Evcil Hayvan Seçimi -->
+            <section class="vetoli-card">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h2 class="h5 brand-font fw-bold mb-0">1. Evcil Hayvan Seçimi</h2>
+                    <a asp-controller="EvcilHayvan" asp-action="Ekle" class="small fw-semibold text-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Yeni Dost Ekle
+                    </a>
+                </div>
+
+                @if (Model.Hayvanlar.Count == 0)
+                {
+                    <div class="p-4 rounded-4 bg-light border text-center">
+                        <i class="bi bi-heart-pulse fs-2 text-primary d-block mb-2"></i>
+                        <h3 class="h6 brand-font fw-bold mb-1">Henüz Kayıtlı Evcil Hayvanınız Yok</h3>
+                        <p class="text-muted small mb-3">Randevu oluşturabilmek için önce can dostunuzun profilini eklemelisiniz.</p>
+                        <a asp-controller="EvcilHayvan" asp-action="Ekle" class="btn btn-vetoli-primary rounded-pill px-4">
+                            <i class="bi bi-plus-lg me-1"></i>Evcil Hayvan Kaydı Oluştur
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var hayvan in Model.Hayvanlar)
+                        {
+                            var seciliMi = Model.EvcilHayvanId.HasValue && Model.EvcilHayvanId.Value == hayvan.Id;
+                            var basHarf = string.IsNullOrWhiteSpace(hayvan.Ad) ? "P" : hayvan.Ad.Trim()[0].ToString().ToUpper(trKultur);
+
+                            <div class="col-12 col-md-6">
+                                <button type="button"
+                                        class="booking-choice-card d-flex align-items-center gap-3 @(seciliMi ? "is-selected" : "")"
+                                        data-booking-pet
+                                        data-pet-id="@hayvan.Id"
+                                        data-pet-summary="@hayvan.Ad (@hayvan.Tur)">
+                                    <span class="pet-avatar-circle" style="width: 52px; height: 52px; font-size: 1.15rem;">
+                                        @if (!string.IsNullOrWhiteSpace(hayvan.FotografYolu))
+                                        {
+                                            <img src="@hayvan.FotografYolu" alt="@hayvan.Ad" />
+                                        }
+                                        else
+                                        {
+                                            @basHarf
+                                        }
+                                    </span>
+
+                                    <span class="flex-grow-1 min-w-0">
+                                        <strong class="d-block text-dark text-truncate">@hayvan.Ad — @hayvan.Tur</strong>
+                                        <small class="text-muted d-block text-truncate">@hayvan.Irk • @hayvan.YasMetni</small>
+                                    </span>
+
+                                    <span class="booking-check-badge">
+                                        <i class="bi bi-check-lg"></i>
+                                    </span>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                <span asp-validation-for="EvcilHayvanId"></span>
+            </section>
+
+            <!-- 2. Adım: Klinik ve Hizmet Seçimi -->
+            <section class="vetoli-card">
+                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 brand-font fw-bold mb-0">2. Klinik ve Hizmet Seçimi</h2>
+                        <small class="text-muted">Seçilen hizmetin süresi (dakika) çakışma kontrolünde otomatik hesaplanır</small>
+                    </div>
+                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-1.5">
+                        İşlem &amp; Süre Bazlı
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SeciliKlinikId" class="form-label">Hizmet Alınacak Veteriner Kliniği</label>
+                    <div class="input-icon-group">
+                        <i class="bi bi-hospital input-leading-icon"></i>
+                        <select asp-for="SeciliKlinikId" asp-items="Model.Klinikler" class="form-select" id="SeciliKlinikId"></select>
+                    </div>
+                </div>
+
+                @if (Model.Hizmetler.Count == 0)
+                {
+                    <div class="p-3 rounded-4 bg-light border text-muted small text-center">
+                        Sistemde aktif randevu hizmeti tanımlı bir klinik bulunamadı.
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var hizmet in Model.Hizmetler)
+                        {
+                            var seciliMi = Model.HizmetId.HasValue && Model.HizmetId.Value == hizmet.Id;
+                            var klinikEslesiyorMu = !Model.SeciliKlinikId.HasValue || hizmet.KlinikId == Model.SeciliKlinikId.Value;
+                            var ucretMetni = $"{hizmet.Ucret.ToString("N2", trKultur)} ₺";
+
+                            <div class="col-12 col-md-6 @(klinikEslesiyorMu ? "" : "d-none")"
+                                 data-booking-service-col
+                                 data-klinik-id="@hizmet.KlinikId">
+                                <button type="button"
+                                        class="booking-choice-card h-100 d-flex flex-column justify-content-between gap-2 @(seciliMi ? "is-selected" : "")"
+                                        data-booking-service
+                                        data-service-id="@hizmet.Id"
+                                        data-klinik-id="@hizmet.KlinikId"
+                                        data-klinik-name="@hizmet.KlinikAdi"
+                                        data-service-name="@hizmet.Ad"
+                                        data-service-duration="@hizmet.SureDakika dakika"
+                                        data-service-price="@ucretMetni"
+                                        data-vet-ids="@string.Join(",", hizmet.YetkiliVeterinerIdleri)">
+                                    <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                                        <div class="d-flex align-items-center gap-2.5">
+                                            <span class="icon-badge-primary" style="width: 38px; height: 38px; font-size: 1.05rem;">
+                                                <i class="bi bi-clipboard2-pulse"></i>
+                                            </span>
+                                            <div>
+                                                <strong class="text-dark d-block">@hizmet.Ad</strong>
+                                                @if (!string.IsNullOrWhiteSpace(hizmet.Aciklama))
+                                                {
+                                                    <small class="text-muted d-block">@hizmet.Aciklama</small>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <span class="booking-check-badge">
+                                            <i class="bi bi-check-lg"></i>
+                                        </span>
+                                    </div>
+
+                                    <div class="d-flex align-items-center justify-content-between w-100 pt-2 border-top mt-1">
+                                        <span class="badge rounded-pill bg-white text-secondary border px-2.5 py-1">
+                                            <i class="bi bi-stopwatch text-primary me-1"></i>@hizmet.SureDakika dk
+                                        </span>
+                                        <strong class="brand-font text-primary fs-6">@ucretMetni</strong>
+                                    </div>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+                <span asp-validation-for="HizmetId"></span>
+            </section>
+
+            <!-- 3. Adım: Uygun Veteriner Hekim Seçimi -->
+            <section class="vetoli-card">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 brand-font fw-bold mb-0">3. Uygun Veteriner Hekim Seçimi</h2>
+                        <small class="text-muted">Yalnızca seçilen hizmeti vermeye yetkili klinik hekimleri listelenir</small>
+                    </div>
+                    <span class="small text-muted fw-semibold">Uzman Kadro</span>
+                </div>
+
+                <div class="row g-3">
+                    @foreach (var hekim in Model.Veterinerler)
+                    {
+                        var seciliMi = Model.VeterinerId.HasValue && Model.VeterinerId.Value == hekim.Id;
+
+                        <div class="col-12 col-md-6"
+                             data-booking-vet-col
+                             data-vet-col-id="@hekim.Id"
+                             data-klinik-id="@hekim.KlinikId">
+                            <button type="button"
+                                    class="booking-choice-card h-100 d-flex align-items-center gap-3 @(seciliMi ? "is-selected" : "")"
+                                    data-booking-vet
+                                    data-vet-id="@hekim.Id"
+                                    data-vet-name="@hekim.UnvanAdSoyad">
+                                <span class="profile-avatar-preview" style="width: 56px; height: 56px; font-size: 1.05rem;">
+                                    @if (!string.IsNullOrWhiteSpace(hekim.ProfilFotografYolu))
+                                    {
+                                        <img src="@hekim.ProfilFotografYolu" alt="@hekim.UnvanAdSoyad" />
+                                    }
+                                    else
+                                    {
+                                        @hekim.BasHarfler
+                                    }
+                                </span>
+
+                                <span class="flex-grow-1 min-w-0">
+                                    <strong class="d-block text-dark text-truncate">@hekim.UnvanAdSoyad</strong>
+                                    <small class="text-primary fw-semibold d-block text-truncate">@hekim.UzmanlikAlani</small>
+                                    <span class="badge rounded-pill bg-success-subtle text-success mt-1 px-2 py-1" style="font-size: 0.7rem;">
+                                        <i class="bi bi-clock me-1"></i>@hekim.CalismaSaatleri (@hekim.AktifGunlerMetni)
+                                    </span>
+                                </span>
+
+                                <span class="booking-check-badge">
+                                    <i class="bi bi-check-lg"></i>
+                                </span>
+                            </button>
+                        </div>
+                    }
+                </div>
+
+                <div id="yetkiliHekimYokUyarisi" class="alert alert-warning rounded-4 border-0 small mt-3 mb-0 d-none">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    Seçilen hizmet için bu klinikte henüz yetkili bir veteriner hekim atanmamıştır. Lütfen farklı bir hizmet seçiniz.
+                </div>
+
+                <span asp-validation-for="VeterinerId"></span>
+            </section>
+
+            <!-- 4. Adım: Tarih, Saat Dilimleri ve Süre Bazlı Çakışma Kontrolü -->
+            <section class="vetoli-card">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 brand-font fw-bold mb-0">4. Tarih ve Saat Seçimi</h2>
+                        <small class="text-muted">Hekim müsaitliği, mevcut randevular ve hizmet süresine göre canlı hesaplanır</small>
+                    </div>
+                    <span class="small fw-semibold text-secondary">
+                        @seciliTarih.ToString("MMMM yyyy", trKultur)
+                    </span>
+                </div>
+
+                <!-- Hızlı 7 Günlük Yatay Tarih Şeridi (Stitch Date Pill Strip) -->
+                <div class="booking-date-strip mb-3">
+                    @for (int i = 0; i < 7; i++)
+                    {
+                        var gunTarih = bugun.AddDays(i);
+                        var isoMetin = gunTarih.ToString("yyyy-MM-dd");
+                        var hapSeciliMi = gunTarih.Date == seciliTarih.Date;
+                        var ustEtiket = i == 0 ? "Bugün" : i == 1 ? "Yarın" : gunTarih.ToString("dddd", trKultur);
+
+                        <button type="button"
+                                class="booking-date-pill @(hapSeciliMi ? "is-selected" : "")"
+                                data-date-iso="@isoMetin">
+                            <span style="font-size: 0.72rem;" class="fw-semibold opacity-75">@ustEtiket</span>
+                            <strong style="font-size: 0.92rem;">@gunTarih.ToString("dd MMM", trKultur)</strong>
+                        </button>
+                    }
+                </div>
+
+                <div class="row g-3 align-items-end mb-3">
+                    <div class="col-12 col-sm-6 col-md-5">
+                        <label asp-for="Tarih" class="form-label">Takvimden Farklı Tarih Seçin</label>
+                        <input asp-for="Tarih"
+                               type="date"
+                               id="Tarih"
+                               class="form-control"
+                               min="@bugun.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="Tarih"></span>
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-7">
+                        <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
+                            <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1.5">Müsait Dilim</span>
+                            <span class="badge rounded-pill bg-primary text-white px-2.5 py-1.5">Seçili Saat</span>
+                            <span class="badge rounded-pill bg-secondary-subtle text-secondary px-2.5 py-1.5 text-decoration-line-through">Çakışan (Nedenini Gör)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Saat Dilimi Izgarası -->
+                <div id="saatDilimleriKapsayici"
+                     data-slots-url="@Url.Action("UygunSaatlerJson", "Randevu")"
+                     class="mb-3">
+                    <div class="fw-semibold small text-secondary mb-2">Uygun Saat Dilimleri</div>
+
+                    <div id="saatBilgiKutusu"
+                         class="p-3 rounded-3 bg-light border small text-secondary mb-2 @(Model.SaatDilimleri.Count == 0 ? "" : "d-none")">
+                        @(Model.SaatDilimleri.Count == 0
+                            ? "Seçilen gün için uygun saat dilimi bulunmuyor. Lütfen farklı bir tarih veya hekim seçiniz."
+                            : "")
+                    </div>
+
+                    <div id="saatDilimleriIzgara" class="d-flex flex-wrap gap-2">
+                        @foreach (var dilim in Model.SaatDilimleri)
+                        {
+                            if (dilim.MusaitMi)
+                            {
+                                var dilimSeciliMi = string.Equals(dilim.SaatMetni, seciliSaatMetni, StringComparison.OrdinalIgnoreCase);
+                                <button type="button"
+                                        class="time-slot-pill @(dilimSeciliMi ? "is-selected" : "")"
+                                        data-slot-time="@dilim.SaatMetni"
+                                        data-slot-end="@dilim.BitisMetni"
+                                        data-slot-available="true">@dilim.SaatMetni</button>
+                            }
+                            else
+                            {
+                                <button type="button"
+                                        class="time-slot-pill is-conflict"
+                                        data-slot-time="@dilim.SaatMetni"
+                                        data-slot-available="false"
+                                        data-conflict-reason="@dilim.CakismaNedeni"
+                                        title="@dilim.CakismaNedeni">@dilim.SaatMetni</button>
+                            }
+                        }
+                    </div>
+                    <span asp-validation-for="Saat"></span>
+                </div>
+
+                <!-- Süre Bazlı Çakışma Uyarı Bandı (Stitch Conflict Warning Banner) -->
+                <div id="cakismaUyariKutusu" class="conflict-warning-banner d-flex align-items-start gap-2.5 mb-3 d-none" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-5 text-danger flex-shrink-0 mt-0.5"></i>
+                    <div id="cakismaUyariMetni" class="fw-medium"></div>
+                </div>
+
+                <!-- Şikayet veya Ön Bilgi Notu -->
+                <div>
+                    <label asp-for="SikayetNotu" class="form-label"></label>
+                    <textarea asp-for="SikayetNotu"
+                              rows="2"
+                              class="form-control"
+                              placeholder="Örn: Son 2 gündür iştahsızlık var, diş eti hassasiyeti veya rutin aşı kontrolü..."></textarea>
+                    <span asp-validation-for="SikayetNotu"></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sağ Sütun: Yapışkan Randevu Özeti Kartı (Stitch Sticky Summary Card) -->
+        <aside class="col-12 col-xl-4">
+            <div class="vetoli-card booking-summary-sticky d-flex flex-column gap-3">
+                <div class="d-flex align-items-center justify-content-between pb-2 border-bottom">
+                    <h2 class="h5 brand-font fw-bold mb-0">Randevu Özeti</h2>
+                    <span class="icon-badge-primary" style="width: 36px; height: 36px; font-size: 1rem;">
+                        <i class="bi bi-receipt-cutoff"></i>
+                    </span>
+                </div>
+
+                <div class="d-flex flex-column gap-2.5 small">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-muted">Evcil Hayvan</span>
+                        <strong class="text-dark text-end" id="ozetHayvan">-</strong>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-muted">Veteriner Kliniği</span>
+                        <strong class="text-dark text-end" id="ozetKlinik">-</strong>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-muted">Hizmet</span>
+                        <strong class="text-dark text-end" id="ozetHizmet">-</strong>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-muted">İşlem Süresi</span>
+                        <strong class="text-dark text-end" id="ozetSure">-</strong>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-muted">Veteriner Hekim</span>
+                        <strong class="text-dark text-end" id="ozetHekim">-</strong>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-muted">Tarih &amp; Saat</span>
+                        <strong class="text-dark text-end" id="ozetTarihSaat">-</strong>
+                    </div>
+
+                    <hr class="my-1" />
+
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <strong class="text-dark fs-6">Toplam Ücret</strong>
+                        <strong class="h4 brand-font fw-bold text-primary mb-0" id="ozetUcret">0,00 ₺</strong>
+                    </div>
+                </div>
+
+                <!-- Onay Mekanizması Bilgilendirme Kutusu -->
+                <div class="pending-info-banner d-flex align-items-start gap-2">
+                    <i class="bi bi-hourglass-split fs-6 flex-shrink-0 mt-0.5"></i>
+                    <div>
+                        <strong>Onay Durumu: Bekliyor</strong> — Randevunuz oluşturulduktan sonra ilgili veteriner hekim veya klinik yöneticisi tarafından onaylanacaktır.
+                    </div>
+                </div>
+
+                @if (Model.Hayvanlar.Count == 0)
+                {
+                    <a asp-controller="EvcilHayvan" asp-action="Ekle" class="btn btn-vetoli-primary rounded-pill w-100 py-3">
+                        <i class="bi bi-plus-circle me-1"></i>Önce Evcil Hayvan Ekleyin
+                    </a>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-vetoli-gradient w-100 py-3 d-inline-flex align-items-center justify-content-center gap-2">
+                        <span>Randevu Talebi Oluştur</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                }
+            </div>
+        </aside>
+    </div>
+</form>
+
+<!-- Alt Bölüm: Son Randevularım (Stitch Screen 5 Compact Bottom Table) -->
+<section class="vetoli-card">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+        <div>
+            <h2 class="h5 brand-font fw-bold mb-0">Son Randevularım</h2>
+            <small class="text-muted">En son oluşturduğunuz randevu talepleri ve onay durumları</small>
+        </div>
+        <a asp-controller="Randevu" asp-action="Index" class="btn btn-sm btn-vetoli-soft">
+            Tüm Randevularımı Gör <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    @if (Model.SonRandevular.Count == 0)
+    {
+        <div class="p-3 rounded-4 bg-light border text-center text-muted small">
+            Henüz oluşturulmuş bir randevu kaydınız bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Evcil Hayvan</th>
+                        <th>Hizmet &amp; Süre</th>
+                        <th>Klinik &amp; Hekim</th>
+                        <th>Tarih &amp; Saat</th>
+                        <th class="text-end">Durum</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.SonRandevular)
+                    {
+                        <tr>
+                            <td>
+                                <strong class="text-dark d-block">@r.EvcilHayvanAdi</strong>
+                                <small class="text-muted">@r.EvcilHayvanTurIrk</small>
+                            </td>
+                            <td>
+                                <span class="fw-semibold text-dark d-block">@r.HizmetAdi</span>
+                                <small class="text-muted">@r.SureDakika dk • @r.ToplamUcret.ToString("N2", trKultur) ₺</small>
+                            </td>
+                            <td>
+                                <span class="text-dark d-block">@r.VeterinerUnvanAdSoyad</span>
+                                <small class="text-muted">@r.KlinikAdi</small>
+                            </td>
+                            <td class="text-nowrap">
+                                <span class="fw-semibold text-dark d-block">@r.BaslangicZamani.ToString("dd MMM yyyy", trKultur)</span>
+                                <small class="text-muted">@r.BaslangicZamani.ToString("HH:mm") - @r.BitisZamani.ToString("HH:mm")</small>
+                            </td>
+                            <td class="text-end">
+                                <span class="badge rounded-pill @r.DurumRenkSinifi px-3 py-1.5">@r.DurumEtiketi</span>
+                            </td>
+                            <td class="text-end">
+                                <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id"
+                                   class="btn btn-sm btn-light border rounded-pill px-3">
+                                    Detay
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

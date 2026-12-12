@@ -1,0 +1,190 @@
+@model RandevuDetayVM
+@using System.Globalization
+@{
+    var r = Model.Randevu;
+    ViewData["Title"] = $"Randevu #{r.Id} — {r.EvcilHayvanAdi}";
+    var trKultur = new CultureInfo("tr-TR");
+    var buSayfaUrl = $"/Randevu/Detay/{r.Id}";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    @if (Model.HekimVeyaYoneticiMi && !Model.SahibiMi)
+    {
+        <a asp-controller="Randevu" asp-action="Yonetim" class="small fw-semibold text-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Hekim Randevu Yönetimine Dön
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Randevu" asp-action="Index" class="small fw-semibold text-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Randevularıma Dön
+        </a>
+    }
+
+    <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@r.EvcilHayvanId" class="small fw-semibold text-primary">
+        <i class="bi bi-heart-pulse me-1"></i>@r.EvcilHayvanAdi Sağlık &amp; Aşı Karnesi
+    </a>
+</div>
+
+<!-- Üst Randevu Fişi ve Durum Aksiyoları -->
+<div class="vetoli-card mb-4">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge rounded-pill @r.DurumRenkSinifi px-3 py-1.5 fs-6">
+                    @r.DurumEtiketi
+                </span>
+                <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-1.5">
+                    <i class="bi bi-stopwatch me-1"></i>@r.SureDakika Dakika
+                </span>
+                <span class="text-muted small">Talep No: #@r.Id • Oluşturulma: @Model.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+
+            <h1 class="h3 brand-font fw-bold mb-1">@r.HizmetAdi — @r.EvcilHayvanAdi</h1>
+            <p class="text-secondary mb-0">
+                <i class="bi bi-calendar-event text-primary me-1"></i>
+                <strong>@r.BaslangicZamani.ToString("dd MMMM yyyy dddd", trKultur)</strong> •
+                <strong>@r.BaslangicZamani.ToString("HH:mm") - @r.BitisZamani.ToString("HH:mm")</strong>
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            @if (r.OnayVeyaRedYapilabilirMi)
+            {
+                <form asp-controller="Randevu" asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                    <input type="hidden" name="returnUrl" value="@buSayfaUrl" />
+                    <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
+                        <i class="bi bi-check-circle me-1"></i>Randevuyu Onayla
+                    </button>
+                </form>
+
+                <form asp-controller="Randevu" asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline">
+                    <input type="hidden" name="returnUrl" value="@buSayfaUrl" />
+                    <button type="submit" class="btn btn-outline-danger rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-x-circle me-1"></i>Reddet
+                    </button>
+                </form>
+            }
+
+            @if (r.MuayeneGirilebilirMi)
+            {
+                <a asp-controller="Randevu" asp-action="Muayene" asp-route-id="@r.Id" class="btn btn-vetoli-primary rounded-pill">
+                    <i class="bi bi-clipboard2-pulse me-1"></i>@(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "Muayene Notu Gir & Tamamla" : "Muayene Notunu Güncelle")
+                </a>
+            }
+
+            @if (Model.HekimVeyaYoneticiMi)
+            {
+                <a asp-controller="Asi" asp-action="Ekle" asp-route-evcilHayvanId="@r.EvcilHayvanId" class="btn btn-vetoli-soft">
+                    <i class="bi bi-shield-plus me-1"></i>Aşı Kaydı Ekle
+                </a>
+            }
+
+            @if (r.IptalEdilebilirMi)
+            {
+                <form asp-controller="Randevu" asp-action="IptalEt" asp-route-id="@r.Id" method="post" class="d-inline">
+                    <input type="hidden" name="returnUrl" value="@buSayfaUrl" />
+                    <button type="submit" class="btn btn-outline-danger rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-slash-circle me-1"></i>Randevuyu İptal Et
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Alt Bento Detay Kartları -->
+<div class="row g-4">
+    <!-- Sol: Hasta, Klinik, Hekim ve Ücret Bilgileri -->
+    <div class="col-12 col-lg-6">
+        <section class="vetoli-card h-100 d-flex flex-column gap-3">
+            <h2 class="h5 brand-font fw-bold mb-0 pb-2 border-bottom">
+                <i class="bi bi-info-circle text-primary me-2"></i>Klinik, Hekim ve Hasta Özeti
+            </h2>
+
+            <div class="pet-bento-item">
+                <span class="text-muted small d-block">Evcil Hayvan &amp; Sahibi</span>
+                <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@r.EvcilHayvanId" class="fw-bold text-dark fs-6">
+                    @r.EvcilHayvanAdi (@r.EvcilHayvanTurIrk)
+                </a>
+                <div class="small text-secondary mt-1">
+                    Hasta Sahibi: <strong>@r.SahipAdSoyad</strong>
+                    @if (!string.IsNullOrWhiteSpace(r.SahipTelefon))
+                    {
+                        <span>• Tel: @r.SahipTelefon</span>
+                    }
+                </div>
+            </div>
+
+            <div class="pet-bento-item">
+                <span class="text-muted small d-block">Klinik &amp; Sorumlu Veteriner Hekim</span>
+                <strong class="text-dark d-block">@r.VeterinerUnvanAdSoyad</strong>
+                <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@r.KlinikId" class="text-primary fw-semibold small d-block mt-0.5">
+                    @r.KlinikAdi (@r.KlinikSehir)
+                </a>
+                <div class="small text-muted mt-1">
+                    <div><i class="bi bi-pin-map me-1"></i>@Model.KlinikAdres</div>
+                    <div><i class="bi bi-telephone me-1"></i>@Model.KlinikTelefon</div>
+                </div>
+            </div>
+
+            <div class="pet-bento-item d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small d-block">Hizmet &amp; Kayıtlı Süre</span>
+                    <strong class="text-dark">@r.HizmetAdi (@r.SureDakika dk)</strong>
+                </div>
+                <div class="text-end">
+                    <span class="text-muted small d-block">Randevu Ücreti</span>
+                    <strong class="h4 brand-font fw-bold text-primary mb-0">@r.ToplamUcret.ToString("N2", trKultur) ₺</strong>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Sağ: Şikayet / Ön Bilgi ve Hekim Muayene Notu -->
+    <div class="col-12 col-lg-6">
+        <section class="vetoli-card h-100 d-flex flex-column gap-3">
+            <h2 class="h5 brand-font fw-bold mb-0 pb-2 border-bottom">
+                <i class="bi bi-clipboard2-heart text-primary me-2"></i>Şikayet ve Hekim Muayene Bulguları
+            </h2>
+
+            <div class="p-3 rounded-4 bg-light border">
+                <span class="text-uppercase fw-bold text-muted d-block mb-1" style="font-size: 0.72rem;">
+                    Hasta Sahibi Ön Bilgi / Şikayet Notu
+                </span>
+                @if (!string.IsNullOrWhiteSpace(r.SikayetNotu))
+                {
+                    <p class="mb-0 text-dark small">@r.SikayetNotu</p>
+                }
+                else
+                {
+                    <p class="mb-0 text-muted small fst-italic">Randevu oluşturulurken ek şikayet notu belirtilmemiş.</p>
+                }
+            </div>
+
+            <div class="p-3.5 rounded-4 border flex-grow-1 @(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "bg-light" : "bg-info-subtle border-info-subtle")">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="text-uppercase fw-bold text-primary" style="font-size: 0.75rem;">
+                        <i class="bi bi-clipboard2-check me-1"></i>Veteriner Hekim Muayene ve Tedavi Notu
+                    </span>
+                    @if (!string.IsNullOrWhiteSpace(r.MuayeneNotu))
+                    {
+                        <span class="badge rounded-pill bg-success-subtle text-success">Kaydedildi</span>
+                    }
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(r.MuayeneNotu))
+                {
+                    <p class="mb-0 text-dark" style="white-space: pre-line;">@r.MuayeneNotu</p>
+                }
+                else
+                {
+                    <p class="text-muted small mb-0">
+                        Bu randevu için henüz hekim muayene notu girilmemiştir. Randevu tamamlandığında muayene bulguları burada ve hayvanın dijital sağlık karnesinde görüntülenir.
+                    </p>
+                }
+            </div>
+        </section>
+    </div>
+</div>
+

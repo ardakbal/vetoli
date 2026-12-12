@@ -1,0 +1,209 @@
+@model HekimRandevuYonetimVM
+@using System.Globalization
+@{
+    ViewData["Title"] = "Hekim ve Klinik Randevu Yönetimi";
+    var trKultur = new CultureInfo("tr-TR");
+    var secili = Model.SeciliDurum ?? string.Empty;
+}
+
+<!-- Üst Başlık ve Sekmeler -->
+<div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-4">
+    <div>
+        <span class="text-uppercase fw-bold small" style="letter-spacing: 0.08em; color: var(--turquoise-dark);">
+            Onay Mekanizması &amp; Klinik Muayene Akışı
+        </span>
+        <h1 class="h3 brand-font fw-bold mb-0 mt-1">@Model.KapsamBasligi</h1>
+    </div>
+
+    <div class="segmented-tab-bar">
+        <a asp-controller="Randevu" asp-action="Yonetim" class="segmented-tab-link active">
+            <i class="bi bi-clipboard2-pulse"></i>
+            <span>Onay &amp; Muayene Kuyruğu</span>
+        </a>
+        <a asp-controller="Randevu" asp-action="Olustur" class="segmented-tab-link">
+            <i class="bi bi-calendar2-plus"></i>
+            <span>Randevu Al</span>
+        </a>
+        <a asp-controller="Randevu" asp-action="Index" class="segmented-tab-link">
+            <i class="bi bi-calendar2-check"></i>
+            <span>Kendi Randevularım</span>
+        </a>
+    </div>
+</div>
+
+<!-- Hekim / Klinik Özet Sayaçları -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="vetoli-card p-3.5 h-100 d-flex align-items-center gap-3">
+            <span class="icon-badge-primary" style="background-color: #FEF3C7; color: #D97706;">
+                <i class="bi bi-hourglass-split"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Onay Bekleyen Talepler</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.BekleyenSayi</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="vetoli-card p-3.5 h-100 d-flex align-items-center gap-3">
+            <span class="icon-badge-cyan">
+                <i class="bi bi-calendar-check"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Bugünkü Onaylı Randevular</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.BugunkuOnayliSayi</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <div class="vetoli-card p-3.5 h-100 d-flex align-items-center gap-3">
+            <span class="icon-badge-emerald">
+                <i class="bi bi-clipboard2-check"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Tamamlanan Muayeneler</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.TamamlananSayi</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtreler ve Yönetim Tablosu -->
+<section class="vetoli-card">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a asp-action="Yonetim"
+               class="btn btn-sm rounded-pill px-3 @(string.IsNullOrEmpty(secili) ? "btn-primary fw-semibold" : "btn-light border")">
+                Tümü
+            </a>
+            <a asp-action="Yonetim" asp-route-durum="@RandevuDurumlari.Bekliyor"
+               class="btn btn-sm rounded-pill px-3 @(secili == RandevuDurumlari.Bekliyor ? "btn-primary fw-semibold" : "btn-light border")">
+                Onay Bekleyenler (@Model.BekleyenSayi)
+            </a>
+            <a asp-action="Yonetim" asp-route-durum="@RandevuDurumlari.Onaylandi"
+               class="btn btn-sm rounded-pill px-3 @(secili == RandevuDurumlari.Onaylandi ? "btn-primary fw-semibold" : "btn-light border")">
+                Onaylananlar
+            </a>
+            <a asp-action="Yonetim" asp-route-durum="@RandevuDurumlari.Tamamlandi"
+               class="btn btn-sm rounded-pill px-3 @(secili == RandevuDurumlari.Tamamlandi ? "btn-primary fw-semibold" : "btn-light border")">
+                Tamamlananlar
+            </a>
+            <a asp-action="Yonetim" asp-route-durum="RedIptal"
+               class="btn btn-sm rounded-pill px-3 @(secili == "RedIptal" ? "btn-primary fw-semibold" : "btn-light border")">
+                Red / İptal
+            </a>
+        </div>
+    </div>
+
+    @if (Model.Randevular.Count == 0)
+    {
+        <div class="p-5 rounded-4 bg-light border text-center text-muted">
+            <i class="bi bi-clipboard2-check fs-1 text-primary d-block mb-2"></i>
+            <h2 class="h6 brand-font fw-bold text-dark mb-1">Listelenecek Randevu Kaydı Bulunmuyor</h2>
+            <p class="small mb-0">Seçili durumda bekleyen veya işlem gerektiren bir randevu kaydı yoktur.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Hasta &amp; Sahibi</th>
+                        <th>Klinik &amp; Hekim</th>
+                        <th>Hizmet &amp; Ön Bilgi</th>
+                        <th>Tarih &amp; Süre</th>
+                        <th class="text-center">Durum</th>
+                        <th class="text-end">Klinik İşlemleri</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Randevular)
+                    {
+                        <tr>
+                            <td style="min-width: 190px;">
+                                <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@r.EvcilHayvanId" class="fw-bold text-dark d-block">
+                                    @r.EvcilHayvanAdi <i class="bi bi-box-arrow-up-right small text-primary ms-1"></i>
+                                </a>
+                                <small class="text-muted d-block">@r.EvcilHayvanTurIrk</small>
+                                <small class="text-secondary">
+                                    <i class="bi bi-person me-1"></i>@r.SahipAdSoyad
+                                    @if (!string.IsNullOrWhiteSpace(r.SahipTelefon))
+                                    {
+                                        <span>• @r.SahipTelefon</span>
+                                    }
+                                </small>
+                            </td>
+
+                            <td style="min-width: 185px;">
+                                <span class="fw-semibold text-dark d-block">@r.VeterinerUnvanAdSoyad</span>
+                                <small class="text-muted">@r.KlinikAdi</small>
+                            </td>
+
+                            <td style="min-width: 220px;">
+                                <div class="d-flex flex-wrap align-items-center gap-1.5">
+                                    <strong class="text-dark">@r.HizmetAdi</strong>
+                                    <span class="badge rounded-pill bg-light text-secondary border">@r.ToplamUcret.ToString("N2", trKultur) ₺</span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(r.SikayetNotu))
+                                {
+                                    <small class="text-muted d-block mt-0.5">
+                                        <strong>Talep:</strong> @r.SikayetNotu
+                                    </small>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(r.MuayeneNotu))
+                                {
+                                    <small class="text-success fw-medium d-block mt-0.5">
+                                        <i class="bi bi-check2-all me-1"></i>Muayene notu kaydedildi
+                                    </small>
+                                }
+                            </td>
+
+                            <td class="text-nowrap">
+                                <strong class="text-dark d-block">@r.BaslangicZamani.ToString("dd.MM.yyyy")</strong>
+                                <span class="small text-secondary">@r.BaslangicZamani.ToString("HH:mm") - @r.BitisZamani.ToString("HH:mm")</span>
+                                <span class="badge rounded-pill bg-info-subtle text-info-emphasis d-inline-block ms-1">@r.SureDakika dk</span>
+                            </td>
+
+                            <td class="text-center">
+                                <span class="badge rounded-pill @r.DurumRenkSinifi px-3 py-1.5">@r.DurumEtiketi</span>
+                            </td>
+
+                            <td class="text-end text-nowrap">
+                                @if (r.OnayVeyaRedYapilabilirMi)
+                                {
+                                    <form asp-controller="Randevu" asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 me-1">
+                                            <i class="bi bi-check-lg me-1"></i>Onayla
+                                        </button>
+                                    </form>
+                                    <form asp-controller="Randevu" asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 me-1">
+                                            <i class="bi bi-x-lg me-1"></i>Reddet
+                                        </button>
+                                    </form>
+                                }
+
+                                @if (r.MuayeneGirilebilirMi)
+                                {
+                                    <a asp-controller="Randevu" asp-action="Muayene" asp-route-id="@r.Id"
+                                       class="btn btn-sm btn-primary rounded-pill px-3 me-1">
+                                        <i class="bi bi-clipboard2-pulse me-1"></i>@(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "Muayene Gir" : "Muayene Düzenle")
+                                    </a>
+                                }
+
+                                <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id"
+                                   class="btn btn-sm btn-light border rounded-pill px-2.5" title="Randevu Detayı">
+                                    Detay
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+

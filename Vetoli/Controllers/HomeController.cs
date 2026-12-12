@@ -67,6 +67,16 @@ namespace Vetoli.Controllers
                 return RedirectToAction("Index", "EvcilHayvan");
             }
 
+            if (string.Equals(ad?.Trim(), "Randevu", StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectToAction("Olustur", "Randevu");
+            }
+
+            if (string.Equals(ad?.Trim(), "HekimPaneli", StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectToAction("Yonetim", "Randevu");
+            }
+
             var modul = (ad ?? string.Empty).Trim() switch
             {
                 "Klinik" => new ModulBilgiVM
