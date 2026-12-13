@@ -623,4 +623,97 @@ document.addEventListener("DOMContentLoaded", function () {
         saatDugmeleriniBagla();
         ozetiGuncelle();
     }
+
+    // 9. Panel İnteraktif Sağlık & Randevu Takvimi (Stitch Screen 3): Gün Seçimi ve Aşı/Muayene Filtreleme
+    var takvimKarti = document.getElementById("panelTakvimKarti");
+    if (takvimKarti) {
+        var gunHucreleri = takvimKarti.querySelectorAll("[data-cal-day]");
+        var detayPanelleri = takvimKarti.querySelectorAll("[data-day-detail-panel]");
+        var bosGunPaneli = document.getElementById("bosGunDetayPaneli");
+        var bosGunBasligi = document.getElementById("bosGunBasligi");
+        var bosGunRandevuLink = document.getElementById("bosGunRandevuLink");
+        var filtreDugmeleri = takvimKarti.querySelectorAll("[data-cal-filter]");
+        var aktifFiltre = "all";
+
+        var gunDetayiniGoster = function (secilenIso, gunEtiketi) {
+            var eslesenPanelBulundu = false;
+
+            detayPanelleri.forEach(function (panel) {
+                var panelIso = panel.getAttribute("data-day-detail-panel");
+                if (panelIso === secilenIso) {
+                    var altKartlar = panel.querySelectorAll("[data-detail-event-kind]");
+                    var gorunenKartSayisi = 0;
+
+                    altKartlar.forEach(function (kart) {
+                        var tur = kart.getAttribute("data-detail-event-kind");
+                        if (aktifFiltre === "all" || tur === aktifFiltre) {
+                            kart.classList.remove("d-none");
+                            gorunenKartSayisi++;
+                        } else {
+                            kart.classList.add("d-none");
+                        }
+                    });
+
+                    if (gorunenKartSayisi > 0) {
+                        panel.classList.remove("d-none");
+                        eslesenPanelBulundu = true;
+                    } else {
+                        panel.classList.add("d-none");
+                    }
+                } else {
+                    panel.classList.add("d-none");
+                }
+            });
+
+            if (bosGunPaneli) {
+                if (eslesenPanelBulundu) {
+                    bosGunPaneli.classList.add("d-none");
+                } else {
+                    bosGunPaneli.classList.remove("d-none");
+                    if (bosGunBasligi && gunEtiketi) {
+                        bosGunBasligi.textContent = "Seçili Gün: " + gunEtiketi;
+                    }
+                    if (bosGunRandevuLink) {
+                        var temelUrl = bosGunRandevuLink.getAttribute("data-base-url") || "/Randevu/Olustur";
+                        bosGunRandevuLink.href = temelUrl + "?tarih=" + encodeURIComponent(secilenIso);
+                    }
+                }
+            }
+        };
+
+        gunHucreleri.forEach(function (hucre) {
+            hucre.addEventListener("click", function () {
+                gunHucreleri.forEach(function (h) { h.classList.remove("is-selected"); });
+                hucre.classList.add("is-selected");
+
+                var iso = hucre.getAttribute("data-cal-day") || "";
+                var etiket = hucre.getAttribute("data-cal-day-label") || iso;
+                gunDetayiniGoster(iso, etiket);
+            });
+        });
+
+        filtreDugmeleri.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                aktifFiltre = btn.getAttribute("data-cal-filter") || "all";
+                filtreDugmeleri.forEach(function (b) { b.classList.remove("active"); });
+                btn.classList.add("active");
+
+                takvimKarti.querySelectorAll("[data-cal-chip]").forEach(function (chip) {
+                    var tur = chip.getAttribute("data-cal-chip");
+                    if (aktifFiltre === "all" || tur === aktifFiltre) {
+                        chip.classList.remove("d-none");
+                    } else {
+                        chip.classList.add("d-none");
+                    }
+                });
+
+                var seciliHucre = takvimKarti.querySelector("[data-cal-day].is-selected");
+                if (seciliHucre) {
+                    gunDetayiniGoster(
+                        seciliHucre.getAttribute("data-cal-day") || "",
+                        seciliHucre.getAttribute("data-cal-day-label") || "");
+                }
+            });
+        });
+    }
 });

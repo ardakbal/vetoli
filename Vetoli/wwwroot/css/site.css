@@ -1214,6 +1214,194 @@ a {
     }
 }
 
+/* ==========================================================================
+   5. İNTERAKTİF SAĞLIK & RANDEVU TAKVİMİ (Stitch Screen 3 — Saf Bootstrap 5)
+   ========================================================================== */
+
+.cal-filter-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.28rem;
+    border-radius: 12px;
+    background-color: var(--surface-low);
+    border: 1px solid var(--border-color);
+}
+
+.cal-filter-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.38rem 0.85rem;
+    border-radius: 9px;
+    transition: all 0.18s ease;
+}
+
+.cal-filter-btn:hover {
+    color: var(--text-primary);
+}
+
+.cal-filter-btn.active {
+    background-color: #CCFBF1;
+    color: #0F766E;
+    box-shadow: 0 2px 6px rgba(6, 182, 212, 0.14);
+}
+
+.vetoli-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.45rem;
+}
+
+.vetoli-calendar-weekday {
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 0.35rem 0;
+}
+
+.vetoli-calendar-cell {
+    min-height: 78px;
+    padding: 0.48rem 0.52rem;
+    border-radius: 14px;
+    border: 1.5px solid rgba(226, 232, 240, 0.75);
+    background-color: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    overflow: hidden;
+}
+
+.vetoli-calendar-cell:hover {
+    background-color: #FFFFFF;
+    border-color: #93C5FD;
+    transform: translateY(-1px);
+}
+
+.vetoli-calendar-cell.is-outside-month {
+    opacity: 0.42;
+    background-color: #F1F5F9;
+}
+
+.vetoli-calendar-cell.is-today {
+    border-color: rgba(37, 99, 235, 0.55);
+    background-color: #EFF6FF;
+}
+
+.vetoli-calendar-cell.is-selected {
+    background: linear-gradient(180deg, #ECFEFF 0%, #FFFFFF 100%);
+    border-color: var(--turquoise-accent);
+    box-shadow: 0 8px 20px -8px rgba(6, 182, 212, 0.35);
+}
+
+.cal-day-number {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.vetoli-calendar-cell.is-today .cal-day-number {
+    background-color: var(--primary-blue);
+    color: #FFFFFF;
+}
+
+.vetoli-calendar-cell.is-selected .cal-day-number {
+    background-color: var(--turquoise-dark);
+    color: #FFFFFF;
+}
+
+.cal-event-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--turquoise-accent);
+    flex-shrink: 0;
+}
+
+.cal-chip {
+    display: block;
+    width: 100%;
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 0.16rem 0.38rem;
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-chip-cyan {
+    background-color: #CFFAFE;
+    color: #0E7490;
+}
+
+.cal-chip-amber {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.cal-chip-blue {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.cal-chip-emerald {
+    background-color: #D1FAE5;
+    color: #047857;
+}
+
+.cal-chip-rose {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+.cal-day-detail-strip {
+    background: linear-gradient(135deg, #ECFEFF 0%, #EFF6FF 100%);
+    border: 1px solid rgba(6, 182, 212, 0.28);
+    border-radius: 18px;
+    padding: 1.15rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.cal-detail-event-card + .cal-detail-event-card {
+    padding-top: 1rem;
+    border-top: 1px dashed rgba(14, 116, 144, 0.25);
+}
+
+.vetolai-preview-card {
+    box-shadow: 0 14px 36px -12px rgba(6, 182, 212, 0.20);
+    border-color: rgba(6, 182, 212, 0.28);
+}
+
+@media (max-width: 575.98px) {
+    .vetoli-calendar-cell {
+        min-height: 64px;
+        padding: 0.35rem;
+    }
+
+    .cal-chip {
+        font-size: 0.6rem;
+        padding: 0.12rem 0.25rem;
+    }
+}
+
 /* Mobil Uyarlamalar */
 @media (max-width: 991.98px) {
     .hero-container {

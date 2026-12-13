@@ -13,10 +13,14 @@ namespace Vetoli.Controllers
     {
         private const string AktifHayvanSessionAnahtari = "AktifHayvanId";
         private readonly IHesapServisi _hesapServisi;
+        private readonly IPanelServisi _panelServisi;
 
-        public HomeController(IHesapServisi hesapServisi)
+        public HomeController(
+            IHesapServisi hesapServisi,
+            IPanelServisi panelServisi)
         {
             _hesapServisi = hesapServisi;
+            _panelServisi = panelServisi;
         }
 
         [HttpGet]
@@ -32,7 +36,7 @@ namespace Vetoli.Controllers
 
         [Authorize]
         [HttpGet]
-        public async Task<IActionResult> Panel()
+        public async Task<IActionResult> Panel(int? yil = null, int? ay = null, int? seciliGun = null)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrWhiteSpace(userId))
@@ -41,16 +45,21 @@ namespace Vetoli.Controllers
             }
 
             var aktifHayvanId = HttpContext.Session.GetInt32(AktifHayvanSessionAnahtari);
-            var ozet = await _hesapServisi.PanelOzetiGetirAsync(userId, aktifHayvanId);
+            var dashboard = await _panelServisi.DashboardGetirAsync(userId, aktifHayvanId, yil, ay, seciliGun);
 
-            if (ozet == null)
+            if (dashboard == null)
             {
                 await _hesapServisi.CikisYapAsync();
                 HttpContext.Session.Clear();
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(ozet);
+            if (dashboard.AktifHayvanId.HasValue && dashboard.AktifHayvanId != aktifHayvanId)
+            {
+                HttpContext.Session.SetInt32(AktifHayvanSessionAnahtari, dashboard.AktifHayvanId.Value);
+            }
+
+            return View(dashboard);
         }
 
         [Authorize]
@@ -75,6 +84,11 @@ namespace Vetoli.Controllers
             if (string.Equals(ad?.Trim(), "HekimPaneli", StringComparison.OrdinalIgnoreCase))
             {
                 return RedirectToAction("Yonetim", "Randevu");
+            }
+
+            if (string.Equals(ad?.Trim(), "SistemYonetimi", StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectToAction("Index", "Yonetim");
             }
 
             var modul = (ad ?? string.Empty).Trim() switch

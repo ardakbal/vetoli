@@ -11,6 +11,7 @@
     bool KlinikModuluAktifMi = aktifController == "Klinik" || aktifController == "Hizmet";
     bool VeterinerModuluAktifMi = aktifController == "Veteriner" && aktifAction != "Profilim";
     bool HekimProfilimAktifMi = aktifController == "Veteriner" && aktifAction == "Profilim";
+    bool SistemYonetimiAktifMi = aktifController == "Yonetim";
     bool AyarlarAktifMi = aktifController == "Account" && (aktifAction == "Ayarlar" || aktifAction == "ProfilGuncelle" || aktifAction == "SifreDegistir");
     bool ModulAktifMi(string ad) => aktifController == "Home" && aktifAction == "ModulBilgi" && string.Equals(aktifModul, ad, StringComparison.OrdinalIgnoreCase);
 }
@@ -149,8 +150,8 @@
 
                 @if (User.IsInRole(Roller.Admin))
                 {
-                    <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="SistemYonetimi"
-                       class="sidebar-nav-link @(ModulAktifMi("SistemYonetimi") ? "active" : "")">
+                    <a asp-controller="Yonetim" asp-action="Index"
+                       class="sidebar-nav-link @(SistemYonetimiAktifMi ? "active" : "")">
                         <span class="d-flex align-items-center gap-2">
                             <i class="bi bi-shield-lock nav-icon"></i>
                             <span>Sistem Yönetimi</span>
@@ -199,6 +200,7 @@
                     <i class="bi bi-plus-lg"></i>
                     <span class="d-none d-sm-inline">Randevu Al</span>
                 </a>
+                <vc:yaklasan-bildirim></vc:yaklasan-bildirim>
                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                     <button type="submit" class="btn btn-light border rounded-pill px-3 py-2 text-secondary fw-semibold" title="Güvenli Çıkış">
                         <i class="bi bi-box-arrow-right"></i>

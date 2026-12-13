@@ -1,0 +1,375 @@
+@model SistemYonetimVM
+@using System.Globalization
+@{
+    ViewData["Title"] = "Sistem Yönetimi (Admin)";
+    var trKultur = new CultureInfo("tr-TR");
+    var seciliRol = Model.SeciliRol ?? string.Empty;
+}
+
+<!-- Üst Başlık ve Hızlı Yönetim Aksiyonları -->
+<div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-4">
+    <div>
+        <span class="text-uppercase fw-bold small" style="letter-spacing: 0.08em; color: var(--turquoise-dark);">
+            Merkezi Denetim &amp; Rol Yönetimi
+        </span>
+        <h1 class="h3 brand-font fw-bold mb-0 mt-1">Sistem Yönetimi (Admin Kontrol Merkezi)</h1>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <a asp-controller="Klinik" asp-action="Olustur" class="btn btn-vetoli-primary rounded-pill">
+            <i class="bi bi-hospital me-1"></i>Yeni Klinik Ekle
+        </a>
+        <a asp-controller="Randevu" asp-action="Yonetim" class="btn btn-vetoli-turquoise">
+            <i class="bi bi-clipboard2-pulse me-1"></i>Tüm Randevu Kuyruğu (@Model.BekleyenRandevuSayisi Bekleyen)
+        </a>
+        <a asp-controller="Home" asp-action="Panel" class="btn btn-vetoli-soft">
+            <i class="bi bi-grid-1x2 me-1"></i>Panele Dön
+        </a>
+    </div>
+</div>
+
+<!-- 1. Platform Geneli KPI Metrik Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="vetoli-card p-4 h-100 d-flex align-items-center gap-3">
+            <span class="icon-badge-primary" style="width: 48px; height: 48px;">
+                <i class="bi bi-people-fill"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Kayıtlı Kullanıcılar</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.ToplamKullaniciSayisi</strong>
+                <small class="text-muted d-block">
+                    @Model.ToplamAdminSayisi Admin • @Model.ToplamVeterinerRolSayisi Hekim • @Model.ToplamUyeSayisi Üye
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="vetoli-card p-4 h-100 d-flex align-items-center gap-3">
+            <span class="icon-badge-cyan" style="width: 48px; height: 48px;">
+                <i class="bi bi-hospital-fill"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Çoklu Klinik Ağı</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.AktifKlinikSayisi / @Model.ToplamKlinikSayisi</strong>
+                <small class="text-muted d-block">
+                    @Model.AktifHekimProfilSayisi Görevli Hekim • @Model.ToplamHizmetSayisi Hizmet
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="vetoli-card p-4 h-100 d-flex align-items-center gap-3">
+            <span class="icon-badge-emerald" style="width: 48px; height: 48px;">
+                <i class="bi bi-heart-pulse-fill"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Hasta &amp; Aşı Karneleri</span>
+                <strong class="h4 brand-font fw-bold mb-0">@Model.ToplamEvcilHayvanSayisi Hayvan</strong>
+                <small class="text-muted d-block">
+                    @Model.ToplamAsiKaydiSayisi Kayıtlı Aşı Uygulaması
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="vetoli-card p-4 h-100 d-flex align-items-center gap-3">
+            <span class="icon-badge-primary" style="width: 48px; height: 48px; background-color: #FEF3C7; color: #D97706;">
+                <i class="bi bi-cash-coin"></i>
+            </span>
+            <div>
+                <span class="text-muted small d-block">Platform Ciro &amp; Randevu</span>
+                <strong class="h5 brand-font fw-bold text-primary mb-0">@Model.SistemToplamCiro.ToString("N2", trKultur) ₺</strong>
+                <small class="text-muted d-block">
+                    @Model.ToplamRandevuSayisi Randevu (@Model.TamamlananRandevuSayisi Tamam)
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Çoklu Klinik Denetim ve Durum Yönetimi -->
+<section class="vetoli-card mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2.5">
+            <span class="icon-badge-cyan">
+                <i class="bi bi-building-gear"></i>
+            </span>
+            <div>
+                <h2 class="h5 brand-font fw-bold mb-0">Kayıtlı Veteriner Klinikleri (@Model.Klinikler.Count)</h2>
+                <small class="text-muted">Tüm kliniklerin yönetici, kadro, randevu hacmi, ciro ve aktiflik durumu</small>
+            </div>
+        </div>
+        <a asp-controller="Klinik" asp-action="Index" class="btn btn-sm btn-vetoli-soft">
+            Klinik Rehberini Aç <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light small text-uppercase text-muted">
+                <tr>
+                    <th>Klinik &amp; Konum</th>
+                    <th>Klinik Yöneticisi</th>
+                    <th>Mesai &amp; Kadro</th>
+                    <th class="text-center">Randevu</th>
+                    <th class="text-end">Tahakkuk Ciro</th>
+                    <th class="text-center">Durum</th>
+                    <th class="text-end">Yönetim</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var k in Model.Klinikler)
+                {
+                    <tr class="@(!k.AktifMi ? "opacity-75" : "")">
+                        <td>
+                            <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@k.Id" class="fw-bold text-dark d-block">
+                                @k.Ad
+                            </a>
+                            <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>@k.Konum</small>
+                        </td>
+                        <td>
+                            <span class="fw-semibold text-dark d-block">@k.YoneticiAdSoyad</span>
+                            <small class="text-muted">@k.YoneticiEposta</small>
+                        </td>
+                        <td>
+                            <span class="small text-dark d-block"><i class="bi bi-clock text-primary me-1"></i>@k.CalismaSaatleri</span>
+                            <small class="text-muted">@k.HekimSayisi Hekim • @k.HizmetSayisi Hizmet</small>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1 fw-semibold">@k.RandevuSayisi</span>
+                        </td>
+                        <td class="text-end fw-bold text-primary text-nowrap">
+                            @k.Ciro.ToString("N2", trKultur) ₺
+                        </td>
+                        <td class="text-center">
+                            @if (k.AktifMi)
+                            {
+                                <span class="badge rounded-pill bg-success-subtle text-success px-2.5 py-1">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill bg-danger-subtle text-danger px-2.5 py-1">Pasif</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@k.Id"
+                               class="btn btn-sm btn-light border rounded-pill px-2.5 me-1">
+                                Detay
+                            </a>
+                            <a asp-controller="Klinik" asp-action="Duzenle" asp-route-id="@k.Id"
+                               class="btn btn-sm btn-light border rounded-pill px-2.5 me-1" title="Düzenle">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-controller="Yonetim" asp-action="KlinikDurumDegistir" asp-route-id="@k.Id" method="post" class="d-inline">
+                                <button type="submit"
+                                        class="btn btn-sm rounded-pill px-3 @(k.AktifMi ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(k.AktifMi ? "Pasife Al" : "Aktif Et")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- 3. Kullanıcı Hesapları ve Rol Yönetimi (LINQ Filtreleme) -->
+<section class="vetoli-card mb-4">
+    <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2.5">
+            <span class="icon-badge-primary">
+                <i class="bi bi-person-lock"></i>
+            </span>
+            <div>
+                <h2 class="h5 brand-font fw-bold mb-0">Kullanıcılar ve Rol Yetkileri (@Model.Kullanicilar.Count)</h2>
+                <small class="text-muted">Identity rolleri (Admin, Veteriner, Uye), sahip olunan hayvanlar ve klinik bağlantıları</small>
+            </div>
+        </div>
+
+        <form asp-controller="Yonetim" asp-action="Index" method="get" class="d-flex flex-wrap align-items-center gap-2">
+            <div class="input-icon-group" style="min-width: 240px;">
+                <i class="bi bi-search input-leading-icon"></i>
+                <input type="text"
+                       name="arama"
+                       value="@Model.Arama"
+                       class="form-control form-control-sm py-2"
+                       placeholder="Ad, e-posta veya telefon ara..." />
+            </div>
+
+            <select name="rol" class="form-select form-select-sm py-2" style="width: auto; min-width: 150px;">
+                <option value="" selected="@(string.IsNullOrEmpty(seciliRol))">Tüm Roller</option>
+                <option value="@Roller.Admin" selected="@(seciliRol == Roller.Admin)">Admin</option>
+                <option value="@Roller.Veteriner" selected="@(seciliRol == Roller.Veteriner)">Veteriner</option>
+                <option value="@Roller.Uye" selected="@(seciliRol == Roller.Uye)">Üye (Hayvan Sahibi)</option>
+            </select>
+
+            <button type="submit" class="btn btn-sm btn-vetoli-primary rounded-pill px-3 py-2">Filtrele</button>
+            @if (!string.IsNullOrWhiteSpace(Model.Arama) || !string.IsNullOrWhiteSpace(Model.SeciliRol))
+            {
+                <a asp-controller="Yonetim" asp-action="Index" class="btn btn-sm btn-vetoli-soft py-2">Temizle</a>
+            }
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light small text-uppercase text-muted">
+                <tr>
+                    <th>Kullanıcı &amp; E-posta</th>
+                    <th>Telefon</th>
+                    <th>Roller</th>
+                    <th>Klinik / Hasta İlişkisi</th>
+                    <th class="text-end">Sistem Yetkisi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var u in Model.Kullanicilar)
+                {
+                    <tr>
+                        <td>
+                            <strong class="text-dark d-block">@u.AdSoyad</strong>
+                            <small class="text-muted">@u.Eposta</small>
+                        </td>
+                        <td class="small text-secondary text-nowrap">@u.Telefon</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var r in u.Roller)
+                                {
+                                    var rolSinifi = r switch
+                                    {
+                                        Roller.Admin => "bg-danger-subtle text-danger",
+                                        Roller.Veteriner => "bg-info-subtle text-info-emphasis",
+                                        _ => "bg-primary-subtle text-primary"
+                                    };
+                                    <span class="badge rounded-pill @rolSinifi px-2.5 py-1">@r</span>
+                                }
+                            </div>
+                        </td>
+                        <td class="small">
+                            @if (u.YonetilenKlinikSayisi > 0)
+                            {
+                                <span class="badge bg-light text-dark border me-1">@u.YonetilenKlinikSayisi Klinik Yöneticisi</span>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(u.HekimKlinikAdi))
+                            {
+                                <span class="badge bg-light text-primary border me-1">Hekim: @u.HekimKlinikAdi</span>
+                            }
+                            @if (u.HayvanSayisi > 0)
+                            {
+                                <span class="badge bg-light text-success border">@u.HayvanSayisi Evcil Hayvan</span>
+                            }
+                            @if (u.YonetilenKlinikSayisi == 0 && string.IsNullOrWhiteSpace(u.HekimKlinikAdi) && u.HayvanSayisi == 0)
+                            {
+                                <span class="text-muted">Standart Hesap</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (u.KendiHesabiMi)
+                            {
+                                <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-1.5">
+                                    <i class="bi bi-shield-check me-1"></i>Aktif Oturum
+                                </span>
+                            }
+                            else
+                            {
+                                <form asp-controller="Yonetim" asp-action="AdminRoluDegistir" method="post" class="d-inline">
+                                    <input type="hidden" name="hedefUserId" value="@u.UserId" />
+                                    <button type="submit"
+                                            class="btn btn-sm rounded-pill px-3 @(u.AdminRoluVarMi ? "btn-outline-danger" : "btn-outline-primary")">
+                                        @(u.AdminRoluVarMi ? "Admin Yetkisini Kaldır" : "Admin Yetkisi Ver")
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- 4. Sistem Geneli Son Randevu Kayıtları -->
+<section class="vetoli-card">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2.5">
+            <span class="icon-badge-emerald">
+                <i class="bi bi-calendar2-week"></i>
+            </span>
+            <div>
+                <h2 class="h5 brand-font fw-bold mb-0">Sistem Geneli Son Randevu Hareketleri</h2>
+                <small class="text-muted">Tüm kliniklerde oluşturulan son 8 randevu ve muayene durumu</small>
+            </div>
+        </div>
+        <a asp-controller="Randevu" asp-action="Yonetim" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+            Tüm Randevuları Yönet <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    @if (Model.SonRandevular.Count == 0)
+    {
+        <div class="p-4 rounded-4 bg-light border text-center text-muted small">
+            Sistemde henüz kayıtlı randevu bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light small text-uppercase text-muted">
+                    <tr>
+                        <th>Hasta &amp; Sahibi</th>
+                        <th>Klinik &amp; Hekim</th>
+                        <th>Hizmet &amp; Süre</th>
+                        <th>Tarih &amp; Saat</th>
+                        <th class="text-end">Ücret</th>
+                        <th class="text-center">Durum</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.SonRandevular)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@r.EvcilHayvanId" class="fw-bold text-dark d-block">
+                                    @r.EvcilHayvanAdi
+                                </a>
+                                <small class="text-muted">@r.SahipAdSoyad</small>
+                            </td>
+                            <td>
+                                <span class="fw-semibold text-dark d-block">@r.KlinikAdi</span>
+                                <small class="text-muted">@r.VeterinerUnvanAdSoyad</small>
+                            </td>
+                            <td>
+                                <span class="fw-semibold text-dark">@r.HizmetAdi</span>
+                                <span class="badge rounded-pill bg-info-subtle text-info-emphasis ms-1">@r.SureDakika dk</span>
+                            </td>
+                            <td class="text-nowrap small">
+                                <strong class="text-dark d-block">@r.BaslangicZamani.ToString("dd.MM.yyyy")</strong>
+                                <span class="text-muted">@r.BaslangicZamani.ToString("HH:mm") - @r.BitisZamani.ToString("HH:mm")</span>
+                            </td>
+                            <td class="text-end fw-bold text-primary text-nowrap">
+                                @r.ToplamUcret.ToString("N2", trKultur) ₺
+                            </td>
+                            <td class="text-center">
+                                <span class="badge rounded-pill @r.DurumRenkSinifi px-3 py-1">@r.DurumEtiketi</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id"
+                                   class="btn btn-sm btn-light border rounded-pill px-3">
+                                    Detay
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
