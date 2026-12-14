@@ -27,7 +27,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
-// Kimlik Cookie güvenliği ve yönlendirme yolları (Hafta 7)
+// Kimlik Cookie güvenliği ve yönlendirme yolları (Hafta 7 + Faz 9 REST API 401/403 durum kodları)
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -37,6 +37,30 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.ExpireTimeSpan = TimeSpan.FromDays(7);
     options.SlidingExpiration = true;
+
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 // Oturum (Session) servisi kaydı - Aktif evcil hayvan seçimi vb. durumlar için (Hafta 7)
@@ -59,6 +83,7 @@ builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IAsiServisi, AsiServisi>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 builder.Services.AddScoped<IPanelServisi, PanelServisi>();
+builder.Services.AddScoped<IRaporServisi, RaporServisi>();
 
 // MVC, global CSRF koruması (Hafta 5 Detay) ve Türkçe Model Binding mesajları (Hafta 6 Detay)
 builder.Services.AddControllersWithViews(secenekler =>

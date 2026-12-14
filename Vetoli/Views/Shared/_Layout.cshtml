@@ -10,6 +10,7 @@
     bool EvcilHayvanModuluAktifMi = aktifController == "EvcilHayvan" || aktifController == "Asi";
     bool KlinikModuluAktifMi = aktifController == "Klinik" || aktifController == "Hizmet";
     bool VeterinerModuluAktifMi = aktifController == "Veteriner" && aktifAction != "Profilim";
+    bool RaporlamaAktifMi = aktifController == "Raporlama";
     bool HekimProfilimAktifMi = aktifController == "Veteriner" && aktifAction == "Profilim";
     bool SistemYonetimiAktifMi = aktifController == "Yonetim";
     bool AyarlarAktifMi = aktifController == "Account" && (aktifAction == "Ayarlar" || aktifAction == "ProfilGuncelle" || aktifAction == "SifreDegistir");
@@ -104,8 +105,8 @@
                     </span>
                 </a>
 
-                <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="Raporlama"
-                   class="sidebar-nav-link @(ModulAktifMi("Raporlama") ? "active" : "")">
+                <a asp-controller="Raporlama" asp-action="Index"
+                   class="sidebar-nav-link @(RaporlamaAktifMi ? "active" : "")">
                     <span class="d-flex align-items-center gap-2">
                         <i class="bi bi-bar-chart-line nav-icon"></i>
                         <span>Raporlama</span>

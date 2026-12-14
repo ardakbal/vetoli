@@ -91,6 +91,11 @@ namespace Vetoli.Controllers
                 return RedirectToAction("Index", "Yonetim");
             }
 
+            if (string.Equals(ad?.Trim(), "Raporlama", StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectToAction("Index", "Raporlama");
+            }
+
             var modul = (ad ?? string.Empty).Trim() switch
             {
                 "Klinik" => new ModulBilgiVM
