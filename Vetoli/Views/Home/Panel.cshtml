@@ -82,7 +82,7 @@
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <a asp-controller="Home" asp-action="ModulBilgi" asp-route-ad="VetolAI" class="btn btn-vetoli-gradient">
+            <a asp-controller="VetolAi" asp-action="Index" class="btn btn-vetoli-gradient">
                 <i class="bi bi-stars me-1"></i>VetolAI'ya Sor
             </a>
             <a asp-controller="Randevu" asp-action="Olustur" class="btn btn-vetoli-primary rounded-pill">
@@ -607,9 +607,8 @@
                 <span class="text-dark">@Model.VetolAiYanitOnizleme</span>
             </div>
 
-            <a asp-controller="Home"
-               asp-action="ModulBilgi"
-               asp-route-ad="VetolAI"
+            <a asp-controller="VetolAi"
+               asp-action="Index"
                class="btn btn-vetoli-gradient w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2">
                 <span>VetolAI Asistanı Aç</span>
                 <i class="bi bi-arrow-right"></i>

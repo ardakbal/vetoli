@@ -1,10 +1,12 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Vetoli.Data;
 using Vetoli.Models.Entities;
+using Vetoli.Security;
 using Vetoli.Services;
 
 // 1. EVRE: Kurucu
@@ -40,7 +42,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 
     options.Events.OnRedirectToLogin = context =>
     {
-        if (context.Request.Path.StartsWithSegments("/api"))
+        if (context.Request.Path.StartsWithSegments("/api") ||
+            context.Request.Path.StartsWithSegments("/mcp"))
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.CompletedTask;
@@ -52,7 +55,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 
     options.Events.OnRedirectToAccessDenied = context =>
     {
-        if (context.Request.Path.StartsWithSegments("/api"))
+        if (context.Request.Path.StartsWithSegments("/api") ||
+            context.Request.Path.StartsWithSegments("/mcp"))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return Task.CompletedTask;
@@ -84,6 +88,40 @@ builder.Services.AddScoped<IAsiServisi, AsiServisi>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 builder.Services.AddScoped<IPanelServisi, PanelServisi>();
 builder.Services.AddScoped<IRaporServisi, RaporServisi>();
+
+// MCP (Model Context Protocol) Kişisel Bearer Kimlik Doğrulama ve Sunucu Kaydı (Faz 10 — Ödev §6)
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IMcpTokenServisi, McpTokenServisi>();
+
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpBearerAuthenticationHandler>(
+        McpSabitleri.KimlikSemasi,
+        _ => { });
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(McpSabitleri.YetkiPolitikasi, politika =>
+    {
+        politika.AddAuthenticationSchemes(McpSabitleri.KimlikSemasi);
+        politika.RequireAuthenticatedUser();
+    });
+
+builder.Services
+    .AddMcpServer(secenekler =>
+    {
+        secenekler.ServerInfo = new()
+        {
+            Name = "Vetoli-MCP-Sunucusu",
+            Version = "1.0.0"
+        };
+        secenekler.ServerInstructions =
+            "Vetoli Çoklu Veteriner Kliniği Randevu ve Hasta Takip Sistemi MCP Sunucusu. " +
+            "Oturum sahibinin hayvan aşı geçmişi ve yaklaşan aşıları için 'asi_takvimi', " +
+            "belirli tarih ve hizmet süresine göre uygun hekim ve boş saatler için 'uygun_saatler', " +
+            "'Bekliyor' durumunda süre çakışma kontrollü yeni randevu oluşturmak için 'randevu_olustur' " +
+            "ve kayıtlı hayvan/hizmet/hekim kimliklerini öğrenmek için 'klinik_rehberi_ve_hayvanlarim' araçlarını kullanınız.";
+    })
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 
 // MVC, global CSRF koruması (Hafta 5 Detay) ve Türkçe Model Binding mesajları (Hafta 6 Detay)
 builder.Services.AddControllersWithViews(secenekler =>
@@ -134,6 +172,9 @@ app.UseAuthorization();
 app.UseSession();
 
 app.MapStaticAssets();
+
+// Resmî MCP Sunucusu Ucu — Yalnızca Kişisel Bearer Token ile Yetkilendirilmiş İstekleri Kabul Eder (Ödev §6.4)
+app.MapMcp("/mcp").RequireAuthorization(McpSabitleri.YetkiPolitikasi);
 
 app.MapControllerRoute(
     name: "default",

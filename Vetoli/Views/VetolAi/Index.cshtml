@@ -1,0 +1,354 @@
+@model VetolAiSayfaVM
+@{
+    ViewData["Title"] = "VetolAI & MCP Sunucusu";
+    var tamBearerDegeri = $"Bearer {Model.KisiselMcpToken}";
+}
+
+<!-- Üst Başlık -->
+<div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-4"
+     id="vetolAiMcpKok"
+     data-mcp-endpoint="/mcp">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-uppercase fw-bold small" style="letter-spacing: 0.08em; color: var(--turquoise-dark);">
+                Model Context Protocol (`ModelContextProtocol.AspNetCore`)
+            </span>
+            <span class="badge-ai-pill">MCP v1.0</span>
+        </div>
+        <h1 class="h3 brand-font fw-bold mb-0 mt-1">VetolAI Asistan &amp; Yetkili MCP Sunucu Merkezi</h1>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="#mcpInspectorRehberKarti" class="btn btn-vetoli-soft">
+            <i class="bi bi-terminal me-1"></i>MCP Inspector Rehberi
+        </a>
+        <a asp-controller="Randevu" asp-action="Index" class="btn btn-vetoli-primary rounded-pill">
+            <i class="bi bi-calendar2-check me-1"></i>Randevularım
+        </a>
+    </div>
+</div>
+
+<!-- 1. Kişisel MCP Erişim Anahtarı ve Yetkilendirme Kartı (Ödev §6.4) -->
+<section class="vetoli-card mb-4">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2.5">
+            <span class="brand-icon-box-solid">
+                <i class="bi bi-key-fill"></i>
+            </span>
+            <div>
+                <h2 class="h5 brand-font fw-bold mb-0">Kişisel MCP Sunucu Bağlantı &amp; Bearer Yetki Anahtarı</h2>
+                <small class="text-muted">
+                    <code>@Model.KullaniciEposta</code> hesabına özel şifreli anahtar • Araçlar yalnızca sizin verilerinizi döndürür (IDOR Korumalı)
+                </small>
+            </div>
+        </div>
+
+        <form asp-controller="VetolAi" asp-action="AnahtarYenile" method="post" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                <i class="bi bi-arrow-repeat me-1"></i>Eski Anahtarları İptal Et &amp; Yenile
+            </button>
+        </form>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-5">
+            <label for="mcpSunucuUrlGirdi" class="form-label">MCP Streamable HTTP Sunucu Ucu (URL)</label>
+            <div class="input-group">
+                <input type="text"
+                       id="mcpSunucuUrlGirdi"
+                       class="form-control bg-light fw-semibold"
+                       value="@Model.McpSunucuUrl"
+                       readonly />
+                <button type="button"
+                        class="btn btn-outline-primary fw-semibold"
+                        data-copy-target="#mcpSunucuUrlGirdi">
+                    <i class="bi bi-clipboard me-1"></i>Kopyala
+                </button>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <div class="d-flex align-items-center justify-content-between">
+                <label for="mcpBearerTokenGirdi" class="form-label mb-1">
+                    <code>Authorization</code> Başlığı Değeri (<code>Bearer vtl_...</code>)
+                </label>
+                @if (Model.TokenSonKullanmaTarihi.HasValue)
+                {
+                    <small class="text-muted" style="font-size: 0.75rem;">
+                        Geçerlilik: @Model.TokenSonKullanmaTarihi.Value.ToString("dd.MM.yyyy HH:mm")
+                    </small>
+                }
+            </div>
+
+            <div class="input-group">
+                <input type="password"
+                       id="mcpBearerTokenGirdi"
+                       class="form-control bg-light"
+                       data-raw-token="@Model.KisiselMcpToken"
+                       value="@tamBearerDegeri"
+                       readonly />
+                <button type="button"
+                        class="btn btn-light border"
+                        data-toggle-password="#mcpBearerTokenGirdi"
+                        title="Anahtarı Göster/Gizle">
+                    <i class="bi bi-eye"></i>
+                </button>
+                <button type="button"
+                        class="btn btn-vetoli-primary"
+                        data-copy-target="#mcpBearerTokenGirdi">
+                    <i class="bi bi-clipboard-check me-1"></i>Bearer Kopyala
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Canlı VetolAI MCP İstemci Konsolu: Sol Araç Çağrıları | Sağ AI Yanıtı & JSON-RPC 2.0 Denetçisi -->
+<div class="row g-4 align-items-start mb-4">
+    <!-- Sol Sütun (7/12): Ortak Servis Katmanını Kullanan MCP Araçlarını Çağır -->
+    <div class="col-12 col-xl-7 d-flex flex-column gap-4">
+
+        <!-- Hızlı Protokol Durumu & Araç Keşfi -->
+        <section class="vetoli-card">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                <div class="d-flex align-items-center gap-2.5">
+                    <span class="icon-badge-cyan">
+                        <i class="bi bi-plug-fill"></i>
+                    </span>
+                    <div>
+                        <h2 class="h5 brand-font fw-bold mb-0">1. MCP El Sıkışma &amp; Araç Keşfi (<code>tools/list</code>)</h2>
+                        <small class="text-muted"><code>POST /mcp</code> üzerinden JSON-RPC 2.0 oturumu başlatır ve kayıtlı araçları listeler</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="btnMcpAraclariListele" class="btn btn-vetoli-turquoise">
+                    <i class="bi bi-list-check me-1"></i>Kayıtlı MCP Araçlarını Listele
+                </button>
+                <button type="button" id="btnMcpRehberCagir" class="btn btn-vetoli-soft">
+                    <i class="bi bi-compass me-1"></i><code>klinik_rehberi_ve_hayvanlarim</code> Çağır
+                </button>
+                <button type="button" id="btnMcpYetkisizTest" class="btn btn-outline-danger rounded-pill px-3 fw-semibold" style="font-size: 0.88rem;">
+                    <i class="bi bi-shield-lock me-1"></i>Anahtarsız Çağrı Testi (401)
+                </button>
+            </div>
+        </section>
+
+        <!-- Araç A: asi_takvimi(hayvanAdi) -->
+        <section class="vetoli-card">
+            <div class="d-flex align-items-center gap-2.5 pb-3 mb-3 border-bottom">
+                <span class="icon-badge-primary">
+                    <i class="bi bi-shield-plus"></i>
+                </span>
+                <div>
+                    <h2 class="h5 brand-font fw-bold mb-0">2. Aşı Takvimi Sorgula — <code>asi_takvimi(hayvanAdi)</code></h2>
+                    <small class="text-muted">Ortak <code>IAsiServisi</code> katmanını kullanır • Yalnızca kendi hayvanlarınızı döndürür</small>
+                </div>
+            </div>
+
+            <div class="row g-2.5 align-items-end">
+                <div class="col-12 col-sm-8">
+                    <label for="mcpHayvanAdiGirdi" class="form-label">Evcil Hayvan Adı (<code>hayvanAdi</code>)</label>
+                    <input type="text"
+                           id="mcpHayvanAdiGirdi"
+                           class="form-control"
+                           value="@Model.VarsayilanHayvanAdi"
+                           placeholder="Örn: Pamuk veya Badem" />
+                </div>
+                <div class="col-12 col-sm-4 d-grid">
+                    <button type="button" id="btnMcpAsiTakvimi" class="btn btn-vetoli-primary">
+                        <i class="bi bi-stars me-1"></i>Aşı Takvimini Sor
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Araç B: uygun_saatler(hizmetId, tarih) -->
+        <section class="vetoli-card">
+            <div class="d-flex align-items-center gap-2.5 pb-3 mb-3 border-bottom">
+                <span class="icon-badge-cyan">
+                    <i class="bi bi-clock-history"></i>
+                </span>
+                <div>
+                    <h2 class="h5 brand-font fw-bold mb-0">3. Uygun Hekim ve Saatler — <code>uygun_saatler(hizmetId, tarih)</code></h2>
+                    <small class="text-muted">Ortak <code>IRaporServisi</code> / <code>IRandevuServisi</code> ile hizmet süresini hesaba katar</small>
+                </div>
+            </div>
+
+            <div class="row g-2.5 align-items-end">
+                <div class="col-12 col-md-6">
+                    <label for="mcpUygunHizmetSec" class="form-label">Hizmet (<code>hizmetId</code>)</label>
+                    <select id="mcpUygunHizmetSec" asp-items="Model.Hizmetler" class="form-select"></select>
+                </div>
+                <div class="col-12 col-sm-7 col-md-3">
+                    <label for="mcpUygunTarihGir" class="form-label">Tarih (<code>tarih</code>)</label>
+                    <input type="date"
+                           id="mcpUygunTarihGir"
+                           value="@Model.VarsayilanTarihIso"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           class="form-control" />
+                </div>
+                <div class="col-12 col-sm-5 col-md-3 d-grid">
+                    <button type="button" id="btnMcpUygunSaatler" class="btn btn-vetoli-primary">
+                        Boş Saatleri Bul
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Araç C: randevu_olustur(...) — Zorunlu Veri Yazan MCP Aracı -->
+        <section class="vetoli-card">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+                <div class="d-flex align-items-center gap-2.5">
+                    <span class="icon-badge-emerald">
+                        <i class="bi bi-calendar2-plus"></i>
+                    </span>
+                    <div>
+                        <h2 class="h5 brand-font fw-bold mb-0">4. Veri Yazan Araç — <code>randevu_olustur(...)</code></h2>
+                        <small class="text-muted">Ortak <code>IRandevuServisi.RandevuOlusturAsync</code> ile <strong>Bekliyor</strong> randevusu yazar; çakışmayı açıklar</small>
+                    </div>
+                </div>
+                <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis">Veritabanına Yazar</span>
+            </div>
+
+            @if (Model.Hayvanlar.Count == 0)
+            {
+                <div class="p-3 rounded-4 bg-light border text-center small text-muted">
+                    <code>randevu_olustur</code> aracını test etmek için önce hesabınıza bir evcil hayvan ekleyiniz.
+                    <a asp-controller="EvcilHayvan" asp-action="Ekle" class="fw-semibold text-primary ms-1">Evcil Hayvan Ekle</a>
+                </div>
+            }
+            else
+            {
+                <div class="row g-2.5">
+                    <div class="col-12 col-md-6">
+                        <label for="mcpRandevuHayvanSec" class="form-label">Evcil Hayvanım (<code>evcilHayvanId</code>)</label>
+                        <select id="mcpRandevuHayvanSec" asp-items="Model.Hayvanlar" class="form-select"></select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="mcpRandevuHizmetSec" class="form-label">Klinik Hizmeti (<code>hizmetId</code>)</label>
+                        <select id="mcpRandevuHizmetSec" asp-items="Model.Hizmetler" class="form-select"></select>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label for="mcpRandevuHekimSec" class="form-label">Veteriner Hekim (<code>veterinerId</code>)</label>
+                        <select id="mcpRandevuHekimSec" asp-items="Model.Veterinerler" class="form-select"></select>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="mcpRandevuTarihGir" class="form-label">Tarih</label>
+                        <input type="date"
+                               id="mcpRandevuTarihGir"
+                               value="@Model.VarsayilanTarihIso"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               class="form-control" />
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <label for="mcpRandevuSaatGir" class="form-label">Saat (<code>SS:dd</code>)</label>
+                        <input type="time" id="mcpRandevuSaatGir" value="11:00" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label for="mcpRandevuNotGir" class="form-label">Şikayet / Ön Bilgi Notu (Opsiyonel)</label>
+                        <input type="text"
+                               id="mcpRandevuNotGir"
+                               class="form-control"
+                               placeholder="Örn: VetolAI MCP randevu_olustur aracı üzerinden oluşturuldu." />
+                    </div>
+                    <div class="col-12 pt-1">
+                        <button type="button" id="btnMcpRandevuOlustur" class="btn btn-vetoli-gradient w-100 py-2.5">
+                            <i class="bi bi-send-check me-1"></i>MCP <code>randevu_olustur</code> Aracını Çalıştır
+                        </button>
+                    </div>
+                </div>
+            }
+        </section>
+    </div>
+
+    <!-- Sağ Sütun (5/12): Yapışkan VetolAI Yanıt Özeti ve Ham JSON-RPC 2.0 Protokol Denetçisi -->
+    <aside class="col-12 col-xl-5">
+        <div class="booking-summary-sticky d-flex flex-column gap-4">
+            <section class="vetoli-card vetolai-preview-card">
+                <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="brand-icon-box-solid" style="width: 36px; height: 36px;">
+                            <i class="bi bi-stars"></i>
+                        </span>
+                        <div>
+                            <h2 class="h5 brand-font fw-bold mb-0">VetolAI MCP Araç Yanıtı</h2>
+                            <small class="text-muted" id="mcpAktifAracEtiketi">Oturum başlatılıyor...</small>
+                        </div>
+                    </div>
+                    <span id="mcpProtokolDurumRozeti" class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-1.5">
+                        Hazır
+                    </span>
+                </div>
+
+                <div id="mcpYorumlanmisCikti" class="d-flex flex-column gap-2.5 small">
+                    <div class="p-3 rounded-4 bg-light border text-muted">
+                        Sol taraftaki MCP araçlarından birini çalıştırdığınızda sunucudan dönen yapılandırılmış klinik yanıt burada görüntülenir.
+                    </div>
+                </div>
+            </section>
+
+            <section class="vetoli-card">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 mb-2 border-bottom">
+                    <div>
+                        <h3 class="h6 brand-font fw-bold mb-0">JSON-RPC 2.0 Protokol Denetçisi</h3>
+                        <small class="text-muted" id="mcpSessionIdEtiketi">Transport: Streamable HTTP (<code>POST /mcp</code>)</small>
+                    </div>
+                </div>
+
+                <pre id="mcpJsonRpcCikti"
+                     class="p-3 rounded-4 border mb-0 small"
+                     style="background-color: #0F172A; color: #E2E8F0; max-height: 360px; overflow: auto;">// MCP JSON-RPC 2.0 iletişim kaydı bekleniyor...</pre>
+            </section>
+        </div>
+    </aside>
+</div>
+
+<!-- 3. MCP Inspector, VS Code ve Claude Desktop Bağlantı Rehberi -->
+<section class="vetoli-card" id="mcpInspectorRehberKarti">
+    <div class="d-flex align-items-center gap-2.5 pb-3 mb-3 border-bottom">
+        <span class="icon-badge-primary">
+            <i class="bi bi-terminal-split"></i>
+        </span>
+        <div>
+            <h2 class="h5 brand-font fw-bold mb-0">MCP Inspector &amp; Yapay Zekâ İstemcisi Bağlantı Rehberi</h2>
+            <small class="text-muted">Ücretli yapay zekâ aboneliği gerektirmeden resmî MCP Inspector veya VS Code / Claude Desktop ile test adımları</small>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <div class="pet-bento-item h-100">
+                <strong class="brand-font text-dark d-block mb-2">
+                    <i class="bi bi-1-circle-fill text-primary me-1"></i>MCP Inspector ile Adım Adım Test
+                </strong>
+                <ol class="small text-secondary ps-3 mb-0 d-flex flex-column gap-2">
+                    <li>Vetoli uygulaması çalışırken yeni bir terminal açıp <code>npx @@modelcontextprotocol/inspector</code> komutunu çalıştırın.</li>
+                    <li>Açılan arayüzde <strong>Transport Type</strong> olarak <strong>Streamable HTTP</strong> seçin ve <strong>URL</strong> alanına <code>@Model.McpSunucuUrl</code> adresini yapıştırın.</li>
+                    <li><strong>Authentication / Custom Headers</strong> bölümünde <code>Authorization</code> başlığına yukarıdaki <strong>Bearer Kopyala</strong> butonuyla aldığınız <code>Bearer vtl_...</code> değerini yapıştırıp <strong>Connect</strong>'e basın.</li>
+                    <li><strong>Tools -> List Tools</strong> üzerinden <code>asi_takvimi</code>, <code>uygun_saatler</code> ve <code>randevu_olustur</code> araçlarını çağırabilirsiniz.</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="pet-bento-item h-100">
+                <strong class="brand-font text-dark d-block mb-2">
+                    <i class="bi bi-2-circle-fill text-primary me-1"></i>VS Code Copilot / Claude MCP Yapılandırması (<code>mcp.json</code>)
+                </strong>
+                <pre class="p-2.5 rounded-3 border mb-0 small" style="background-color: #0F172A; color: #E2E8F0; overflow-x: auto;">{
+  "servers": {
+    "vetoli-mcp": {
+      "type": "http",
+      "url": "@Model.McpSunucuUrl",
+      "headers": {
+        "Authorization": "Bearer &lt;YUKARIDAN_KOPYALADIGINIZ_ANAHTAR&gt;"
+      }
+    }
+  }
+}</pre>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,4 +1,4 @@
-﻿// Vetoli — İstemci Tarafı Arayüz Yardımcıları (Şifre Göster/Gizle, Şifre Gücü, Hekim Alanı, Fotoğraf Önizleme)
+// Vetoli — İstemci Tarafı Arayüz Yardımcıları (Şifre Göster/Gizle, Şifre Gücü, Hekim Alanı, Fotoğraf Önizleme)
 document.addEventListener("DOMContentLoaded", function () {
     // 1. Şifre göster/gizle butonları
     document.querySelectorAll("[data-toggle-password]").forEach(function (buton) {
@@ -1091,6 +1091,328 @@ document.addEventListener("DOMContentLoaded", function () {
         if (btnVet) {
             btnVet.addEventListener("click", veterinerleriYukle);
             veterinerleriYukle();
+        }
+    }
+
+    // 11. VetolAI & Model Context Protocol (MCP) Streamable HTTP JSON-RPC 2.0 İstemcisi (/VetolAi -> POST /mcp)
+    document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var hedefSecici = btn.getAttribute("data-copy-target");
+            var girdi = hedefSecici ? document.querySelector(hedefSecici) : null;
+            if (!girdi) return;
+
+            var kopyalanacak = girdi.value || "";
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(kopyalanacak).then(function () {
+                    var eskiMetin = btn.innerHTML;
+                    btn.textContent = "Kopyalandı ✓";
+                    setTimeout(function () { btn.innerHTML = eskiMetin; }, 1600);
+                });
+            }
+        });
+    });
+
+    var mcpKok = document.getElementById("vetolAiMcpKok");
+    if (mcpKok) {
+        var mcpUrl = mcpKok.getAttribute("data-mcp-endpoint") || "/mcp";
+        var tokenGirdi = document.getElementById("mcpBearerTokenGirdi");
+        var aktifAracEtiketi = document.getElementById("mcpAktifAracEtiketi");
+        var protokolRozet = document.getElementById("mcpProtokolDurumRozeti");
+        var sessionEtiketi = document.getElementById("mcpSessionIdEtiketi");
+        var yorumAlani = document.getElementById("mcpYorumlanmisCikti");
+        var jsonRpcPre = document.getElementById("mcpJsonRpcCikti");
+
+        var aktifSessionId = null;
+        var istekSayaci = 1;
+
+        var mcpEl = function (etiket, sinif, metin) {
+            var e = document.createElement(etiket);
+            if (sinif) e.className = sinif;
+            if (metin !== undefined && metin !== null) e.textContent = String(metin);
+            return e;
+        };
+
+        var mcpMetniCozumle = function (hamMetin) {
+            if (!hamMetin) return null;
+            var kirpilmis = hamMetin.trim();
+            if (kirpilmis.startsWith("{") || kirpilmis.startsWith("[")) {
+                try { return JSON.parse(kirpilmis); } catch (e) { /* SSE olabilir */ }
+            }
+
+            var satirlar = kirpilmis.split(/\r?\n/);
+            var sonMesaj = null;
+            satirlar.forEach(function (s) {
+                if (s.startsWith("data:")) {
+                    var veriParcasi = s.substring(5).trim();
+                    if (veriParcasi) {
+                        try {
+                            var aday = JSON.parse(veriParcasi);
+                            if (aday && (aday.result !== undefined || aday.error !== undefined)) {
+                                sonMesaj = aday;
+                            } else if (!sonMesaj) {
+                                sonMesaj = aday;
+                            }
+                        } catch (e) { /* yoksay */ }
+                    }
+                }
+            });
+            return sonMesaj;
+        };
+
+        var mcpJsonRpcGonder = function (govde, yetkiliMi) {
+            var basliklar = {
+                "Content-Type": "application/json",
+                "Accept": "application/json, text/event-stream"
+            };
+
+            if (yetkiliMi && tokenGirdi && tokenGirdi.value) {
+                basliklar["Authorization"] = tokenGirdi.value;
+            }
+
+            if (yetkiliMi && aktifSessionId) {
+                basliklar["Mcp-Session-Id"] = aktifSessionId;
+            }
+
+            return fetch(mcpUrl, {
+                method: "POST",
+                headers: basliklar,
+                body: JSON.stringify(govde)
+            }).then(function (yanit) {
+                var gelenSession = yanit.headers.get("Mcp-Session-Id") || yanit.headers.get("mcp-session-id");
+                if (yetkiliMi && gelenSession) {
+                    aktifSessionId = gelenSession;
+                    if (sessionEtiketi) {
+                        sessionEtiketi.textContent = "Mcp-Session-Id: " + aktifSessionId;
+                    }
+                }
+
+                return yanit.text().then(function (ham) {
+                    var cozumlenen = mcpMetniCozumle(ham);
+                    if (protokolRozet) {
+                        protokolRozet.textContent = yanit.status + (yanit.ok ? " OK" : (yanit.status === 401 ? " Unauthorized" : ""));
+                        protokolRozet.className = "badge rounded-pill px-3 py-1.5 " +
+                            (yanit.ok ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger");
+                    }
+                    if (jsonRpcPre) {
+                        jsonRpcPre.textContent =
+                            "// İSTEK (POST /mcp)\n" + JSON.stringify(govde, null, 2) +
+                            "\n\n// YANIT (HTTP " + yanit.status + ")\n" +
+                            (cozumlenen ? JSON.stringify(cozumlenen, null, 2) : ham);
+                    }
+                    return { ok: yanit.ok, status: yanit.status, rpc: cozumlenen, raw: ham };
+                });
+            });
+        };
+
+        var mcpOturumuHazirla = function () {
+            if (aktifSessionId) {
+                return Promise.resolve(true);
+            }
+
+            var initGovde = {
+                jsonrpc: "2.0",
+                id: istekSayaci++,
+                method: "initialize",
+                params: {
+                    protocolVersion: "2025-03-26",
+                    capabilities: {},
+                    clientInfo: {
+                        name: "VetolAI-WebConsole",
+                        version: "1.0.0"
+                    }
+                }
+            };
+
+            return mcpJsonRpcGonder(initGovde, true).then(function (initSonuc) {
+                if (!initSonuc.ok) return false;
+                return mcpJsonRpcGonder({
+                    jsonrpc: "2.0",
+                    method: "notifications/initialized"
+                }, true).then(function () { return true; });
+            });
+        };
+
+        var aracSonucunuGorsellestir = function (aracAdi, rpcYanit) {
+            if (!yorumAlani) return;
+            yorumAlani.innerHTML = "";
+
+            if (aktifAracEtiketi) {
+                aktifAracEtiketi.textContent = "Son Çağrı: " + aracAdi;
+            }
+
+            if (!rpcYanit || rpcYanit.error) {
+                var hataMetin = rpcYanit && rpcYanit.error && rpcYanit.error.message
+                    ? rpcYanit.error.message
+                    : "MCP çağrısı tamamlanamadı.";
+                yorumAlani.appendChild(mcpEl("div", "alert alert-danger rounded-4 border-0 mb-0", hataMetin));
+                return;
+            }
+
+            var sonuc = rpcYanit.result || {};
+            if (Array.isArray(sonuc.tools)) {
+                yorumAlani.appendChild(mcpEl("div", "fw-bold text-primary", sonuc.tools.length + " Kayıtlı MCP Aracı Keşfedildi:"));
+                sonuc.tools.forEach(function (t) {
+                    var kutu = mcpEl("div", "p-2.5 rounded-3 bg-white border");
+                    kutu.appendChild(mcpEl("strong", "text-dark d-block", t.name));
+                    kutu.appendChild(mcpEl("span", "text-muted", t.description || ""));
+                    yorumAlani.appendChild(kutu);
+                });
+                return;
+            }
+
+            var metinBlok = Array.isArray(sonuc.content) && sonuc.content.length > 0 ? sonuc.content[0].text : null;
+            if (!metinBlok) {
+                yorumAlani.appendChild(mcpEl("div", "p-3 rounded-3 bg-light border", "Araç yanıtı alındı."));
+                return;
+            }
+
+            var icVeri = null;
+            try { icVeri = JSON.parse(metinBlok); } catch (e) { icVeri = null; }
+
+            if (!icVeri) {
+                yorumAlani.appendChild(mcpEl("div", "p-3 rounded-3 bg-white border", metinBlok));
+                return;
+            }
+
+            var basariliMi = icVeri.basarili === true;
+            var baslikMesaj = icVeri.ozet || icVeri.mesaj || icVeri.neden || icVeri.hata || "İşlem tamamlandı.";
+            yorumAlani.appendChild(mcpEl(
+                "div",
+                "p-3 rounded-4 border fw-medium " + (basariliMi ? "bg-success-subtle text-success border-success-subtle" : "bg-danger-subtle text-danger border-danger-subtle"),
+                baslikMesaj));
+
+            if (Array.isArray(icVeri.yaklasanAsilar) && icVeri.yaklasanAsilar.length > 0) {
+                icVeri.yaklasanAsilar.forEach(function (a) {
+                    var k = mcpEl("div", "p-2.5 rounded-3 bg-white border");
+                    k.appendChild(mcpEl("strong", "text-dark d-block", a.asiAdi + " — " + a.durum));
+                    k.appendChild(mcpEl("span", "text-secondary", "Sonraki Doz: " + a.sonrakiDozTarihi + " (Önceki: " + a.sonUygulamaTarihi + ")"));
+                    yorumAlani.appendChild(k);
+                });
+            }
+
+            if (icVeri.veri && Array.isArray(icVeri.veri.uygunHekimler)) {
+                icVeri.veri.uygunHekimler.forEach(function (h) {
+                    var k = mcpEl("div", "p-2.5 rounded-3 bg-white border");
+                    k.appendChild(mcpEl("strong", "text-dark d-block", h.unvanAdSoyad + " (" + h.uzmanlikAlani + ")"));
+                    k.appendChild(mcpEl("span", "text-primary", "Boş Saatler: " + (h.uygunSaatler || []).join(", ")));
+                    yorumAlani.appendChild(k);
+                });
+            }
+
+            if (icVeri.randevu) {
+                var r = icVeri.randevu;
+                var rk = mcpEl("div", "p-2.5 rounded-3 bg-white border");
+                rk.appendChild(mcpEl("strong", "text-dark d-block", "Randevu #" + r.randevuId + " • " + r.evcilHayvanAdi + " — " + r.hizmetAdi));
+                rk.appendChild(mcpEl("span", "text-secondary", r.veterinerAdSoyad + " • " + r.baslangicZamani + " (" + r.sureDakika + " dk) • Durum: " + r.durum));
+                yorumAlani.appendChild(rk);
+            }
+        };
+
+        var mcpAraciCagir = function (aracAdi, argumanlar) {
+            mcpOturumuHazirla().then(function (hazir) {
+                if (!hazir) return;
+                mcpJsonRpcGonder({
+                    jsonrpc: "2.0",
+                    id: istekSayaci++,
+                    method: "tools/call",
+                    params: {
+                        name: aracAdi,
+                        arguments: argumanlar
+                    }
+                }, true).then(function (yanit) {
+                    aracSonucunuGorsellestir(aracAdi, yanit.rpc);
+                });
+            });
+        };
+
+        var btnListele = document.getElementById("btnMcpAraclariListele");
+        if (btnListele) {
+            var araclariGetir = function () {
+                mcpOturumuHazirla().then(function (hazir) {
+                    if (!hazir) return;
+                    mcpJsonRpcGonder({
+                        jsonrpc: "2.0",
+                        id: istekSayaci++,
+                        method: "tools/list",
+                        params: {}
+                    }, true).then(function (yanit) {
+                        aracSonucunuGorsellestir("tools/list", yanit.rpc);
+                    });
+                });
+            };
+            btnListele.addEventListener("click", araclariGetir);
+            araclariGetir();
+        }
+
+        var btnRehber = document.getElementById("btnMcpRehberCagir");
+        if (btnRehber) {
+            btnRehber.addEventListener("click", function () {
+                mcpAraciCagir("klinik_rehberi_ve_hayvanlarim", {});
+            });
+        }
+
+        var btnYetkisiz = document.getElementById("btnMcpYetkisizTest");
+        if (btnYetkisiz) {
+            btnYetkisiz.addEventListener("click", function () {
+                mcpJsonRpcGonder({
+                    jsonrpc: "2.0",
+                    id: istekSayaci++,
+                    method: "tools/list",
+                    params: {}
+                }, false).then(function (yanit) {
+                    if (yorumAlani) {
+                        yorumAlani.innerHTML = "";
+                        if (aktifAracEtiketi) aktifAracEtiketi.textContent = "Güvenlik Testi: Anahtarsız İstek";
+                        yorumAlani.appendChild(mcpEl(
+                            "div",
+                            "p-3 rounded-4 border bg-warning-subtle text-warning-emphasis",
+                            "HTTP " + yanit.status + " döndü: Bearer erişim anahtarı olmadan '/mcp' sunucusuna erişim güvenlik katmanı tarafından reddedildi."));
+                    }
+                });
+            });
+        }
+
+        var btnAsi = document.getElementById("btnMcpAsiTakvimi");
+        if (btnAsi) {
+            btnAsi.addEventListener("click", function () {
+                var adGirdi = document.getElementById("mcpHayvanAdiGirdi");
+                mcpAraciCagir("asi_takvimi", {
+                    hayvanAdi: adGirdi ? adGirdi.value : ""
+                });
+            });
+        }
+
+        var btnUygunSaat = document.getElementById("btnMcpUygunSaatler");
+        if (btnUygunSaat) {
+            btnUygunSaat.addEventListener("click", function () {
+                var hSec = document.getElementById("mcpUygunHizmetSec");
+                var tGir = document.getElementById("mcpUygunTarihGir");
+                mcpAraciCagir("uygun_saatler", {
+                    hizmetId: hSec ? Number(hSec.value) : 0,
+                    tarih: tGir ? tGir.value : ""
+                });
+            });
+        }
+
+        var btnRandevu = document.getElementById("btnMcpRandevuOlustur");
+        if (btnRandevu) {
+            btnRandevu.addEventListener("click", function () {
+                var pSec = document.getElementById("mcpRandevuHayvanSec");
+                var hSec = document.getElementById("mcpRandevuHizmetSec");
+                var vSec = document.getElementById("mcpRandevuHekimSec");
+                var tGir = document.getElementById("mcpRandevuTarihGir");
+                var sGir = document.getElementById("mcpRandevuSaatGir");
+                var nGir = document.getElementById("mcpRandevuNotGir");
+
+                mcpAraciCagir("randevu_olustur", {
+                    evcilHayvanId: pSec ? Number(pSec.value) : 0,
+                    hizmetId: hSec ? Number(hSec.value) : 0,
+                    veterinerId: vSec ? Number(vSec.value) : 0,
+                    tarih: tGir ? tGir.value : "",
+                    saat: sGir ? sGir.value : "",
+                    sikayetNotu: nGir && nGir.value ? nGir.value : null
+                });
+            });
         }
     }
 });
