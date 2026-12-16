@@ -51,15 +51,24 @@ namespace Vetoli.Security
 
         protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
         {
+            if (Response.HasStarted)
+            {
+                return;
+            }
+
+            var apiIstegiMi = Request.Path.StartsWithSegments("/api");
+
             Response.StatusCode = StatusCodes.Status401Unauthorized;
-            Response.Headers.WWWAuthenticate = "Bearer realm=\"Vetoli MCP Sunucusu\"";
+            Response.Headers.WWWAuthenticate = "Bearer realm=\"Vetoli API ve MCP Sunucusu\"";
             Response.ContentType = "application/json; charset=utf-8";
 
             var hataGovdesi = JsonSerializer.Serialize(new
             {
                 durumKodu = 401,
-                baslik = "Yetkisiz MCP Bağlantısı",
-                mesaj = "Vetoli MCP sunucusuna bağlanmak için 'Authorization: Bearer vtl_...' başlığı ile geçerli bir kişisel erişim anahtarı gönderilmelidir."
+                baslik = apiIstegiMi ? "Yetkisiz REST API İsteği" : "Yetkisiz MCP Bağlantısı",
+                mesaj = apiIstegiMi
+                    ? "Bu REST API ucuna erişmek için oturum çerezi (Cookie) veya 'Authorization: Bearer vtl_...' kişisel erişim anahtarı gereklidir."
+                    : "Vetoli MCP sunucusuna bağlanmak için 'Authorization: Bearer vtl_...' başlığı ile geçerli bir kişisel erişim anahtarı gönderilmelidir."
             });
 
             await Response.WriteAsync(hataGovdesi);

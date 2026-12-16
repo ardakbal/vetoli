@@ -24,8 +24,6 @@ namespace Vetoli.Services
 
         Task<bool> AktifHayvanDogrulaAsync(string userId, int hayvanId);
 
-        Task<PanelOzetVM?> PanelOzetiGetirAsync(string userId, int? aktifHayvanId);
-
         Task<KenarHayvanKartVM> KenarKartGetirAsync(string? userId, int? aktifHayvanId);
 
         Task<UstBarOzetVM> UstBarOzetiGetirAsync(string? userId, int? aktifHayvanId);

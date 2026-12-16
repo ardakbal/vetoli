@@ -119,7 +119,7 @@ namespace Vetoli.Controllers
             // Open Redirect saldırılarına karşı yalnızca uygulama içi yerel adreslere izin verilir (Hafta 7)
             if (!string.IsNullOrWhiteSpace(girdi.ReturnUrl) && Url.IsLocalUrl(girdi.ReturnUrl))
             {
-                return Redirect(girdi.ReturnUrl);
+                return LocalRedirect(girdi.ReturnUrl);
             }
 
             return RedirectToAction("Panel", "Home");
@@ -266,7 +266,7 @@ namespace Vetoli.Controllers
 
             if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
-                return Redirect(returnUrl);
+                return LocalRedirect(returnUrl);
             }
 
             return RedirectToAction(nameof(Ayarlar));

@@ -3,13 +3,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Vetoli.Models.DTOs;
 using Vetoli.Models.Entities;
+using Vetoli.Security;
 using Vetoli.Services;
 
 namespace Vetoli.Controllers.Api
 {
     [ApiController]
     [Route("api/rapor")]
-    [Authorize]
+    [Authorize(AuthenticationSchemes = "Identity.Application," + McpSabitleri.KimlikSemasi)]
+    [ApiAntiforgeryKoruma]
     [Produces("application/json")]
     public class RaporApiController : ControllerBase
     {
