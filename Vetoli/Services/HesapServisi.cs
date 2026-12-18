@@ -93,7 +93,8 @@ namespace Vetoli.Services
                     return (false, kullaniciSonuc.Errors.Select(IdentityHatasiniTurkcelestir).ToList());
                 }
 
-                await _userManager.AddToRoleAsync(kullanici, Roller.Uye);
+                // Klinik kaydı yapan hesap doğrudan Veteriner/Klinik rolü alır (Uye rolü ile karışmaz)
+                await _userManager.AddToRoleAsync(kullanici, Roller.Veteriner);
 
                 var klinik = new Klinik
                 {
@@ -120,8 +121,6 @@ namespace Vetoli.Services
                 // Klinik yöneticisi aynı zamanda kurduğu kliniğin hekimi olmayı seçtiyse (1-N & 1-1 Çoklu Rol Mimarisi)
                 if (girdi.KlinikteHekimMiyim)
                 {
-                    await _userManager.AddToRoleAsync(kullanici, Roller.Veteriner);
-
                     var veteriner = new Veteriner
                     {
                         UserId = kullanici.Id,

@@ -746,7 +746,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     : String(durumKodu);
 
                 sonDurumRozet.textContent = durumMetni;
-                sonDurumRozet.className = "badge rounded-pill px-3 py-1.5 " + (
+                sonDurumRozet.className = "badge rounded-pill px-3 py-1 " + (
                     durumKodu >= 200 && durumKodu < 300
                         ? "bg-success-subtle text-success"
                         : durumKodu === 400
@@ -798,7 +798,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 var r = sonuc.data;
-                var ozetSatir = elOlustur("div", "d-flex flex-wrap align-items-center justify-content-between gap-2 p-2.5 px-3 rounded-3 bg-light border small");
+                var ozetSatir = elOlustur("div", "d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 px-3 rounded-3 bg-light border small");
                 ozetSatir.appendChild(elOlustur("span", "fw-semibold text-dark", r.klinikAdi + " — " + r.hizmetAdi + " (" + r.hizmetSureDakika + " dk)"));
                 ozetSatir.appendChild(elOlustur("span", "badge rounded-pill bg-primary-subtle text-primary", r.uygunHekimSayisi + " Uygun Hekim"));
                 uygunAlani.appendChild(ozetSatir);
@@ -819,9 +819,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     baslikSatir.appendChild(elOlustur("span", "badge rounded-pill bg-success-subtle text-success", h.bosSaatSayisi + " Boş Dilim"));
                     kart.appendChild(baslikSatir);
 
-                    var saatSarma = elOlustur("div", "d-flex flex-wrap gap-1.5");
+                    var saatSarma = elOlustur("div", "d-flex flex-wrap gap-2");
                     (h.uygunSaatler || []).slice(0, 10).forEach(function (saat) {
-                        var link = elOlustur("a", "badge rounded-pill bg-white text-primary border px-2.5 py-1.5 fw-semibold", saat);
+                        var link = elOlustur("a", "badge rounded-pill bg-white text-primary border px-3 py-1 fw-semibold", saat);
                         link.href = "/Randevu/Olustur?klinikId=" + encodeURIComponent(r.klinikId) +
                             "&hizmetId=" + encodeURIComponent(r.hizmetId) +
                             "&veterinerId=" + encodeURIComponent(h.veterinerId) +
@@ -863,12 +863,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 var d = sonuc.data;
-                var ust = elOlustur("div", "d-flex flex-wrap align-items-center justify-content-between gap-2 p-2.5 px-3 rounded-3 bg-light border small");
+                var ust = elOlustur("div", "d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 px-3 rounded-3 bg-light border small");
                 ust.appendChild(elOlustur("strong", "text-dark", d.evcilHayvanAdi + " (" + d.tur + " • " + d.irk + ")"));
                 ust.appendChild(elOlustur("span", "badge rounded-pill bg-info-subtle text-info-emphasis", "Toplam " + d.toplamAsiSayisi + " Kayıt • " + d.yaklasanAsiSayisi + " Planlı Doz"));
                 asiAlani.appendChild(ust);
 
-                var satir = elOlustur("div", "row g-2.5");
+                var satir = elOlustur("div", "row g-3");
 
                 var yaklasanCol = elOlustur("div", "col-12 col-md-6");
                 var yaklasanKutu = elOlustur("div", "p-3 rounded-4 border h-100 bg-white");
@@ -877,7 +877,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     yaklasanKutu.appendChild(elOlustur("span", "text-muted small", "Planlanmış yaklaşan doz bulunmuyor."));
                 } else {
                     d.yaklasanAsilar.forEach(function (a) {
-                        var oge = elOlustur("div", "p-2 rounded-3 bg-light mb-1.5 small");
+                        var oge = elOlustur("div", "p-2 rounded-3 bg-light mb-2 small");
                         oge.appendChild(elOlustur("strong", "text-dark d-block", a.asiAdi));
                         oge.appendChild(elOlustur("span", "text-secondary", "Sonraki Doz: " + a.sonrakiDozTarihi + " (" + a.durumEtiketi + ")"));
                         yaklasanKutu.appendChild(oge);
@@ -892,7 +892,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     gecmisKutu.appendChild(elOlustur("span", "text-muted small", "Tamamlanmış geçmiş aşı kaydı yok."));
                 } else {
                     d.gecmisAsilar.forEach(function (a) {
-                        var oge = elOlustur("div", "p-2 rounded-3 bg-light mb-1.5 small");
+                        var oge = elOlustur("div", "p-2 rounded-3 bg-light mb-2 small");
                         oge.appendChild(elOlustur("strong", "text-dark d-block", a.asiAdi));
                         oge.appendChild(elOlustur("span", "text-muted", "Uygulama: " + a.yapildigiTarih + (a.uygulayanHekim ? " • " + a.uygulayanHekim : "")));
                         gecmisKutu.appendChild(oge);
@@ -1190,7 +1190,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     var cozumlenen = mcpMetniCozumle(ham);
                     if (protokolRozet) {
                         protokolRozet.textContent = yanit.status + (yanit.ok ? " OK" : (yanit.status === 401 ? " Unauthorized" : ""));
-                        protokolRozet.className = "badge rounded-pill px-3 py-1.5 " +
+                        protokolRozet.className = "badge rounded-pill px-3 py-1 " +
                             (yanit.ok ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger");
                     }
                     if (jsonRpcPre) {
@@ -1252,7 +1252,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (Array.isArray(sonuc.tools)) {
                 yorumAlani.appendChild(mcpEl("div", "fw-bold text-primary", sonuc.tools.length + " Kayıtlı MCP Aracı Keşfedildi:"));
                 sonuc.tools.forEach(function (t) {
-                    var kutu = mcpEl("div", "p-2.5 rounded-3 bg-white border");
+                    var kutu = mcpEl("div", "p-3 rounded-3 bg-white border");
                     kutu.appendChild(mcpEl("strong", "text-dark d-block", t.name));
                     kutu.appendChild(mcpEl("span", "text-muted", t.description || ""));
                     yorumAlani.appendChild(kutu);
@@ -1283,7 +1283,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (Array.isArray(icVeri.yaklasanAsilar) && icVeri.yaklasanAsilar.length > 0) {
                 icVeri.yaklasanAsilar.forEach(function (a) {
-                    var k = mcpEl("div", "p-2.5 rounded-3 bg-white border");
+                    var k = mcpEl("div", "p-3 rounded-3 bg-white border");
                     k.appendChild(mcpEl("strong", "text-dark d-block", a.asiAdi + " — " + a.durum));
                     k.appendChild(mcpEl("span", "text-secondary", "Sonraki Doz: " + a.sonrakiDozTarihi + " (Önceki: " + a.sonUygulamaTarihi + ")"));
                     yorumAlani.appendChild(k);
@@ -1292,7 +1292,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (icVeri.veri && Array.isArray(icVeri.veri.uygunHekimler)) {
                 icVeri.veri.uygunHekimler.forEach(function (h) {
-                    var k = mcpEl("div", "p-2.5 rounded-3 bg-white border");
+                    var k = mcpEl("div", "p-3 rounded-3 bg-white border");
                     k.appendChild(mcpEl("strong", "text-dark d-block", h.unvanAdSoyad + " (" + h.uzmanlikAlani + ")"));
                     k.appendChild(mcpEl("span", "text-primary", "Boş Saatler: " + (h.uygunSaatler || []).join(", ")));
                     yorumAlani.appendChild(k);
@@ -1301,7 +1301,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (icVeri.randevu) {
                 var r = icVeri.randevu;
-                var rk = mcpEl("div", "p-2.5 rounded-3 bg-white border");
+                var rk = mcpEl("div", "p-3 rounded-3 bg-white border");
                 rk.appendChild(mcpEl("strong", "text-dark d-block", "Randevu #" + r.randevuId + " • " + r.evcilHayvanAdi + " — " + r.hizmetAdi));
                 rk.appendChild(mcpEl("span", "text-secondary", r.veterinerAdSoyad + " • " + r.baslangicZamani + " (" + r.sureDakika + " dk) • Durum: " + r.durum));
                 yorumAlani.appendChild(rk);

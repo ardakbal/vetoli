@@ -116,7 +116,7 @@
                         <h2 class="h5 brand-font fw-bold mb-0">2. Klinik ve Hizmet Seçimi</h2>
                         <small class="text-muted">Seçilen hizmetin süresi (dakika) çakışma kontrolünde otomatik hesaplanır</small>
                     </div>
-                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-1.5">
+                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-1">
                         İşlem &amp; Süre Bazlı
                     </span>
                 </div>
@@ -158,7 +158,7 @@
                                         data-service-price="@ucretMetni"
                                         data-vet-ids="@string.Join(",", hizmet.YetkiliVeterinerIdleri)">
                                     <div class="d-flex align-items-start justify-content-between gap-2 w-100">
-                                        <div class="d-flex align-items-center gap-2.5">
+                                        <div class="d-flex align-items-center gap-3">
                                             <span class="icon-badge-primary" style="width: 38px; height: 38px; font-size: 1.05rem;">
                                                 <i class="bi bi-clipboard2-pulse"></i>
                                             </span>
@@ -177,7 +177,7 @@
                                     </div>
 
                                     <div class="d-flex align-items-center justify-content-between w-100 pt-2 border-top mt-1">
-                                        <span class="badge rounded-pill bg-white text-secondary border px-2.5 py-1">
+                                        <span class="badge rounded-pill bg-white text-secondary border px-3 py-1">
                                             <i class="bi bi-stopwatch text-primary me-1"></i>@hizmet.SureDakika dk
                                         </span>
                                         <strong class="brand-font text-primary fs-6">@ucretMetni</strong>
@@ -291,9 +291,9 @@
                     </div>
                     <div class="col-12 col-sm-6 col-md-7">
                         <div class="d-flex flex-wrap align-items-center gap-2 small text-muted">
-                            <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1.5">Müsait Dilim</span>
-                            <span class="badge rounded-pill bg-primary text-white px-2.5 py-1.5">Seçili Saat</span>
-                            <span class="badge rounded-pill bg-secondary-subtle text-secondary px-2.5 py-1.5 text-decoration-line-through">Çakışan (Nedenini Gör)</span>
+                            <span class="badge rounded-pill bg-light text-dark border px-3 py-1">Müsait Dilim</span>
+                            <span class="badge rounded-pill bg-primary text-white px-3 py-1">Seçili Saat</span>
+                            <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-1 text-decoration-line-through">Çakışan (Nedenini Gör)</span>
                         </div>
                     </div>
                 </div>
@@ -338,8 +338,8 @@
                 </div>
 
                 <!-- Süre Bazlı Çakışma Uyarı Bandı (Stitch Conflict Warning Banner) -->
-                <div id="cakismaUyariKutusu" class="conflict-warning-banner d-flex align-items-start gap-2.5 mb-3 d-none" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill fs-5 text-danger flex-shrink-0 mt-0.5"></i>
+                <div id="cakismaUyariKutusu" class="conflict-warning-banner d-flex align-items-start gap-3 mb-3 d-none" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill fs-5 text-danger flex-shrink-0 mt-1"></i>
                     <div id="cakismaUyariMetni" class="fw-medium"></div>
                 </div>
 
@@ -365,7 +365,7 @@
                     </span>
                 </div>
 
-                <div class="d-flex flex-column gap-2.5 small">
+                <div class="d-flex flex-column gap-3 small">
                     <div class="d-flex align-items-center justify-content-between gap-2">
                         <span class="text-muted">Evcil Hayvan</span>
                         <strong class="text-dark text-end" id="ozetHayvan">-</strong>
@@ -401,7 +401,7 @@
 
                 <!-- Onay Mekanizması Bilgilendirme Kutusu -->
                 <div class="pending-info-banner d-flex align-items-start gap-2">
-                    <i class="bi bi-hourglass-split fs-6 flex-shrink-0 mt-0.5"></i>
+                    <i class="bi bi-hourglass-split fs-6 flex-shrink-0 mt-1"></i>
                     <div>
                         <strong>Onay Durumu: Bekliyor</strong> — Randevunuz oluşturulduktan sonra ilgili veteriner hekim veya klinik yöneticisi tarafından onaylanacaktır.
                     </div>
@@ -478,7 +478,7 @@
                                 <small class="text-muted">@r.BaslangicZamani.ToString("HH:mm") - @r.BitisZamani.ToString("HH:mm")</small>
                             </td>
                             <td class="text-end">
-                                <span class="badge rounded-pill @r.DurumRenkSinifi px-3 py-1.5">@r.DurumEtiketi</span>
+                                <span class="badge rounded-pill @r.DurumRenkSinifi px-3 py-1">@r.DurumEtiketi</span>
                             </td>
                             <td class="text-end">
                                 <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id"

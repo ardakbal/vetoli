@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Vetoli.Models.Entities;
 using Vetoli.Models.ViewModels;
 using Vetoli.Services;
 
@@ -56,7 +57,13 @@ namespace Vetoli.Controllers
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return RedirectToAction("Olustur", "Klinik");
+                if (User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin))
+                {
+                    return RedirectToAction("Olustur", "Klinik");
+                }
+
+                TempData["BilgiMesaji"] = "Yeni klinik oluşturmak için klinik/veteriner hesabı ile kayıt olmanız gerekmektedir.";
+                return RedirectToAction("Panel", "Home");
             }
 
             return View(new KlinikKayitVM());
@@ -244,7 +251,7 @@ namespace Vetoli.Controllers
             return RedirectToAction(nameof(Ayarlar));
         }
 
-        [Authorize]
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpPost]
         public async Task<IActionResult> AktifHayvanSec(int hayvanId, string? returnUrl = null)
         {

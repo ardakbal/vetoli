@@ -36,7 +36,7 @@
                     <label class="form-label fw-bold text-dark mb-2">1. Hekim Kullanıcı Hesabı Yöntemi</label>
                     <div class="row g-2 mb-3">
                         <div class="col-12 col-md-6">
-                            <label class="p-3 rounded-4 border bg-light d-flex align-items-start gap-2.5 w-100 h-100" style="cursor: pointer;">
+                            <label class="p-3 rounded-4 border bg-light d-flex align-items-start gap-3 w-100 h-100" style="cursor: pointer;">
                                 <input type="radio" asp-for="KayitModu" value="@VeterinerEkleVM.ModYeniKullanici" class="form-check-input mt-1" />
                                 <span>
                                     <strong class="d-block text-dark small">Yeni Hekim Hesabı Oluştur</strong>
@@ -45,7 +45,7 @@
                             </label>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="p-3 rounded-4 border bg-light d-flex align-items-start gap-2.5 w-100 h-100" style="cursor: pointer;">
+                            <label class="p-3 rounded-4 border bg-light d-flex align-items-start gap-3 w-100 h-100" style="cursor: pointer;">
                                 <input type="radio" asp-for="KayitModu" value="@VeterinerEkleVM.ModMevcutKullanici" class="form-check-input mt-1" />
                                 <span>
                                     <strong class="d-block text-dark small">Kayıtlı Kullanıcıyı (veya Kendimi) Kadroya Bağla</strong>
@@ -118,7 +118,7 @@
                             {
                                 <div class="col-12 col-md-4">
                                     <button type="button" id="btnKendiEpostamiDoldur" data-eposta="@Model.OturumdakiKullaniciEposta"
-                                            class="btn btn-outline-primary w-100 rounded-3 py-2.5 small fw-semibold">
+                                            class="btn btn-outline-primary w-100 rounded-3 py-2 small fw-semibold">
                                         <i class="bi bi-person-check me-1"></i> Kendimi Seç (@Model.OturumdakiKullaniciEposta)
                                     </button>
                                 </div>
@@ -203,7 +203,7 @@
                                 var seciliMi = Model.SeciliHizmetIdleri.Contains(h.HizmetId);
                                 var hId = $"ekleHizmet_{h.HizmetId}";
                                 <div class="col-12 col-md-6">
-                                    <label for="@hId" class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center justify-content-between gap-2 w-100" style="cursor: pointer;">
+                                    <label for="@hId" class="p-3 px-3 rounded-3 bg-white border d-flex align-items-center justify-content-between gap-2 w-100" style="cursor: pointer;">
                                         <span class="d-flex align-items-center gap-2">
                                             <input type="checkbox" id="@hId" name="SeciliHizmetIdleri" value="@h.HizmetId" class="form-check-input mt-0" @(seciliMi ? "checked" : null) />
                                             <strong class="small text-dark">@h.Ad</strong>

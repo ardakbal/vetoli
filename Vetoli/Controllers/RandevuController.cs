@@ -19,6 +19,7 @@ namespace Vetoli.Controllers
             _randevuServisi = randevuServisi;
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpGet]
         public async Task<IActionResult> Index(string? durum = null)
         {
@@ -29,6 +30,7 @@ namespace Vetoli.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpGet]
         public async Task<IActionResult> Olustur(
             int? evcilHayvanId = null,
@@ -53,6 +55,7 @@ namespace Vetoli.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpPost]
         public async Task<IActionResult> Olustur(RandevuOlusturVM girdi)
         {
@@ -109,6 +112,7 @@ namespace Vetoli.Controllers
             });
         }
 
+        [Authorize(Roles = Roller.Veteriner + "," + Roller.Admin)]
         [HttpGet]
         public async Task<IActionResult> Yonetim(string? durum = null)
         {
@@ -144,6 +148,7 @@ namespace Vetoli.Controllers
             return View(sonuc.Model);
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpPost]
         public async Task<IActionResult> IptalEt(int id, string? returnUrl = null)
         {
@@ -171,6 +176,7 @@ namespace Vetoli.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = Roller.Veteriner + "," + Roller.Admin)]
         [HttpPost]
         public async Task<IActionResult> Onayla(int id, string? returnUrl = null)
         {
@@ -198,6 +204,7 @@ namespace Vetoli.Controllers
             return RedirectToAction(nameof(Yonetim));
         }
 
+        [Authorize(Roles = Roller.Veteriner + "," + Roller.Admin)]
         [HttpPost]
         public async Task<IActionResult> Reddet(int id, string? returnUrl = null)
         {
@@ -225,6 +232,7 @@ namespace Vetoli.Controllers
             return RedirectToAction(nameof(Yonetim));
         }
 
+        [Authorize(Roles = Roller.Veteriner + "," + Roller.Admin)]
         [HttpGet]
         public async Task<IActionResult> Muayene(int id)
         {
@@ -245,6 +253,7 @@ namespace Vetoli.Controllers
             return View(sonuc.Model);
         }
 
+        [Authorize(Roles = Roller.Veteriner + "," + Roller.Admin)]
         [HttpPost]
         public async Task<IActionResult> Muayene(int id, MuayeneNotuFormVM girdi)
         {

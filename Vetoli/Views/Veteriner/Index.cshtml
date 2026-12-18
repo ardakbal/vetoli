@@ -138,16 +138,16 @@ else
                             }
                         </div>
 
-                        <div class="p-2.5 px-3 rounded-3 bg-light small text-secondary mb-3">
+                        <div class="p-3 px-3 rounded-3 bg-light small text-secondary mb-3">
                             <div class="mb-1">
-                                <i class="bi bi-hospital text-primary me-1.5"></i>
+                                <i class="bi bi-hospital text-primary me-2"></i>
                                 <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@hekim.KlinikId" class="fw-semibold text-dark">
                                     @hekim.KlinikAdi
                                 </a>
                                 <span class="text-muted">(@hekim.SehirIlce)</span>
                             </div>
                             <div class="d-flex align-items-center justify-content-between">
-                                <span><i class="bi bi-clock text-primary me-1.5"></i>@hekim.CalismaSaatleri</span>
+                                <span><i class="bi bi-clock text-primary me-2"></i>@hekim.CalismaSaatleri</span>
                                 <span class="badge bg-white text-dark border">Haftada @hekim.AktifGunSayisi Gün</span>
                             </div>
                         </div>
@@ -158,7 +158,7 @@ else
                         }
 
                         <div class="mb-3">
-                            <span class="d-block text-muted fw-semibold mb-1.5" style="font-size: 0.74rem;">VEREBİLDİĞİ HİZMETLER</span>
+                            <span class="d-block text-muted fw-semibold mb-2" style="font-size: 0.74rem;">VEREBİLDİĞİ HİZMETLER</span>
                             @if (hekim.VerilenHizmetAdlari.Count == 0)
                             {
                                 <span class="text-muted small">Henüz hizmet atanmadı</span>

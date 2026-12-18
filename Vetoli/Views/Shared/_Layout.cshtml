@@ -2,6 +2,12 @@
     var aktifController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var aktifAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 
+    bool isAdmin = User.IsInRole(Roller.Admin);
+    bool isVeteriner = User.IsInRole(Roller.Veteriner);
+    bool isUye = User.IsInRole(Roller.Uye);
+    bool hayvanSahibiModu = isUye || isAdmin;
+    bool klinikYonetimModu = isVeteriner || isAdmin;
+
     bool PanelAktifMi = aktifController == "Home" && aktifAction == "Panel";
     bool RandevuOlusturAktifMi = aktifController == "Randevu" && aktifAction == "Olustur";
     bool RandevularimAktifMi = aktifController == "Randevu" && (aktifAction == "Index" || aktifAction == "Detay");
@@ -54,102 +60,95 @@
             </div>
 
             <nav class="sidebar-nav" aria-label="Ana Menü">
-                <div class="sidebar-section-title">Sağlık &amp; Randevu</div>
-
                 <a asp-controller="Home" asp-action="Panel"
                    class="sidebar-nav-link @(PanelAktifMi ? "active" : "")">
                     <span class="d-flex align-items-center gap-2">
                         <i class="bi bi-grid-1x2-fill nav-icon"></i>
-                        <span>Panel</span>
+                        <span>@(klinikYonetimModu && !hayvanSahibiModu ? "Klinik Paneli" : "Panel")</span>
                     </span>
                 </a>
 
-                <a asp-controller="Randevu" asp-action="Olustur"
-                   class="sidebar-nav-link @(RandevuOlusturAktifMi ? "active" : "")">
-                    <span class="d-flex align-items-center gap-2">
-                        <i class="bi bi-calendar2-plus nav-icon"></i>
-                        <span>Randevu Al</span>
-                    </span>
-                </a>
-
-                <a asp-controller="Randevu" asp-action="Index"
-                   class="sidebar-nav-link @(RandevularimAktifMi ? "active" : "")">
-                    <span class="d-flex align-items-center gap-2">
-                        <i class="bi bi-calendar2-check nav-icon"></i>
-                        <span>Randevularım</span>
-                    </span>
-                </a>
-
-                <a asp-controller="EvcilHayvan" asp-action="Index"
-                   class="sidebar-nav-link @(EvcilHayvanModuluAktifMi ? "active" : "")">
-                    <span class="d-flex align-items-center gap-2">
-                        <i class="bi bi-heart-pulse nav-icon"></i>
-                        <span>Evcil Hayvanlarım</span>
-                    </span>
-                </a>
-
-                <a asp-controller="Klinik" asp-action="Index"
-                   class="sidebar-nav-link @(KlinikModuluAktifMi ? "active" : "")">
-                    <span class="d-flex align-items-center gap-2">
-                        <i class="bi bi-hospital nav-icon"></i>
-                        <span>Klinikler &amp; Hizmetler</span>
-                    </span>
-                </a>
-
-                <a asp-controller="Veteriner" asp-action="Index"
-                   class="sidebar-nav-link @(VeterinerModuluAktifMi ? "active" : "")">
-                    <span class="d-flex align-items-center gap-2">
-                        <i class="bi bi-person-badge nav-icon"></i>
-                        <span>Veteriner Hekimler</span>
-                    </span>
-                </a>
-
-                <a asp-controller="Raporlama" asp-action="Index"
-                   class="sidebar-nav-link @(RaporlamaAktifMi ? "active" : "")">
-                    <span class="d-flex align-items-center gap-2">
-                        <i class="bi bi-bar-chart-line nav-icon"></i>
-                        <span>Raporlama</span>
-                    </span>
-                </a>
-
-                <a asp-controller="VetolAi" asp-action="Index"
-                   class="sidebar-nav-link @(VetolAiAktifMi ? "active" : "")">
-                    <span class="d-flex align-items-center gap-2">
-                        <i class="bi bi-stars nav-icon text-info"></i>
-                        <span>VetolAI</span>
-                    </span>
-                    <span class="badge-ai-pill">AI</span>
-                </a>
-
-                @if (User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin))
+                @if (hayvanSahibiModu)
                 {
-                    <div class="sidebar-section-title mt-2">Klinik &amp; Yönetim</div>
-                }
+                    <div class="sidebar-section-title mt-2">Hayvan Sahibi</div>
 
-                @if (User.IsInRole(Roller.Veteriner))
-                {
-                    <a asp-controller="Veteriner" asp-action="Profilim"
-                       class="sidebar-nav-link @(HekimProfilimAktifMi ? "active" : "")">
+                    <a asp-controller="Randevu" asp-action="Olustur"
+                       class="sidebar-nav-link @(RandevuOlusturAktifMi ? "active" : "")">
                         <span class="d-flex align-items-center gap-2">
-                            <i class="bi bi-clock-history nav-icon"></i>
-                            <span>Hekim Profilim &amp; Müsaitlik</span>
+                            <i class="bi bi-calendar2-plus nav-icon"></i>
+                            <span>Randevu Al</span>
+                        </span>
+                    </a>
+
+                    <a asp-controller="Randevu" asp-action="Index"
+                       class="sidebar-nav-link @(RandevularimAktifMi ? "active" : "")">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-calendar2-check nav-icon"></i>
+                            <span>Randevularım</span>
+                        </span>
+                    </a>
+
+                    <a asp-controller="EvcilHayvan" asp-action="Index"
+                       class="sidebar-nav-link @(EvcilHayvanModuluAktifMi ? "active" : "")">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-heart-pulse nav-icon"></i>
+                            <span>Evcil Hayvanlarım</span>
                         </span>
                     </a>
                 }
 
-                @if (User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin))
+                @if (klinikYonetimModu)
                 {
+                    <div class="sidebar-section-title mt-2">Klinik &amp; Hekim</div>
+
                     <a asp-controller="Randevu" asp-action="Yonetim"
                        class="sidebar-nav-link @(HekimRandevuAktifMi ? "active" : "")">
                         <span class="d-flex align-items-center gap-2">
                             <i class="bi bi-clipboard2-pulse nav-icon"></i>
-                            <span>Hekim Randevu &amp; Muayene</span>
+                            <span>Randevu &amp; Muayene</span>
+                        </span>
+                    </a>
+
+                    <a asp-controller="Klinik" asp-action="Index"
+                       class="sidebar-nav-link @(KlinikModuluAktifMi ? "active" : "")">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-hospital nav-icon"></i>
+                            <span>Klinikler &amp; Hizmetler</span>
+                        </span>
+                    </a>
+
+                    <a asp-controller="Veteriner" asp-action="Index"
+                       class="sidebar-nav-link @(VeterinerModuluAktifMi ? "active" : "")">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-person-badge nav-icon"></i>
+                            <span>Veteriner Hekimler</span>
+                        </span>
+                    </a>
+
+                    @if (isVeteriner)
+                    {
+                        <a asp-controller="Veteriner" asp-action="Profilim"
+                           class="sidebar-nav-link @(HekimProfilimAktifMi ? "active" : "")">
+                            <span class="d-flex align-items-center gap-2">
+                                <i class="bi bi-clock-history nav-icon"></i>
+                                <span>Hekim Profilim &amp; Müsaitlik</span>
+                            </span>
+                        </a>
+                    }
+
+                    <a asp-controller="Raporlama" asp-action="Index"
+                       class="sidebar-nav-link @(RaporlamaAktifMi ? "active" : "")">
+                        <span class="d-flex align-items-center gap-2">
+                            <i class="bi bi-bar-chart-line nav-icon"></i>
+                            <span>Raporlama</span>
                         </span>
                     </a>
                 }
 
-                @if (User.IsInRole(Roller.Admin))
+                @if (isAdmin)
                 {
+                    <div class="sidebar-section-title mt-2">Sistem</div>
+
                     <a asp-controller="Yonetim" asp-action="Index"
                        class="sidebar-nav-link @(SistemYonetimiAktifMi ? "active" : "")">
                         <span class="d-flex align-items-center gap-2">
@@ -159,7 +158,16 @@
                     </a>
                 }
 
-                <div class="sidebar-section-title mt-2">Hesap</div>
+                <div class="sidebar-section-title mt-2">Asistan &amp; Hesap</div>
+
+                <a asp-controller="VetolAi" asp-action="Index"
+                   class="sidebar-nav-link @(VetolAiAktifMi ? "active" : "")">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="bi bi-stars nav-icon text-info"></i>
+                        <span>VetolAI</span>
+                    </span>
+                    <span class="badge-ai-pill">AI</span>
+                </a>
 
                 <a asp-controller="Account" asp-action="Ayarlar"
                    class="sidebar-nav-link @(AyarlarAktifMi ? "active" : "")">
@@ -181,7 +189,7 @@
     <div class="vetoli-main-wrapper">
         <header class="vetoli-topbar d-flex align-items-center justify-content-between gap-3">
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-light border d-lg-none rounded-3 px-2.5 py-1.5" type="button"
+                <button class="btn btn-light border d-lg-none rounded-3 px-3 py-1" type="button"
                         data-bs-toggle="offcanvas" data-bs-target="#vetoliSidebar" aria-controls="vetoliSidebar"
                         aria-label="Menüyü aç">
                     <i class="bi bi-list fs-5"></i>
@@ -190,16 +198,30 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
-                <a asp-controller="VetolAi" asp-action="Index"
-                   class="btn btn-vetoli-soft d-none d-md-inline-flex align-items-center gap-1 py-2 px-3">
-                    <i class="bi bi-stars text-info"></i>
-                    <span>VetolAI'ya Sor</span>
-                </a>
-                <a asp-controller="Randevu" asp-action="Olustur"
-                   class="btn btn-vetoli-primary rounded-pill d-inline-flex align-items-center gap-1 py-2 px-3">
-                    <i class="bi bi-plus-lg"></i>
-                    <span class="d-none d-sm-inline">Randevu Al</span>
-                </a>
+                @if (isAdmin)
+                {
+                    <a asp-controller="Yonetim" asp-action="Index"
+                       class="btn btn-vetoli-primary rounded-pill d-inline-flex align-items-center gap-1 py-2 px-3">
+                        <i class="bi bi-shield-lock"></i>
+                        <span class="d-none d-sm-inline">Sistem Yönetimi</span>
+                    </a>
+                }
+                else if (isUye)
+                {
+                    <a asp-controller="Randevu" asp-action="Olustur"
+                       class="btn btn-vetoli-primary rounded-pill d-inline-flex align-items-center gap-1 py-2 px-3">
+                        <i class="bi bi-plus-lg"></i>
+                        <span class="d-none d-sm-inline">Randevu Al</span>
+                    </a>
+                }
+                else if (isVeteriner)
+                {
+                    <a asp-controller="Randevu" asp-action="Yonetim"
+                       class="btn btn-vetoli-primary rounded-pill d-inline-flex align-items-center gap-1 py-2 px-3">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                        <span class="d-none d-sm-inline">Randevu Kuyruğu</span>
+                    </a>
+                }
                 <vc:yaklasan-bildirim></vc:yaklasan-bildirim>
                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                     <button type="submit" class="btn btn-light border rounded-pill px-3 py-2 text-secondary fw-semibold" title="Güvenli Çıkış">

@@ -19,6 +19,7 @@ namespace Vetoli.Controllers
             _evcilHayvanServisi = evcilHayvanServisi;
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpGet]
         public async Task<IActionResult> Index()
         {
@@ -55,6 +56,7 @@ namespace Vetoli.Controllers
             return View(sonuc.Model);
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpGet]
         public IActionResult Ekle(bool ilkKayit = false)
         {
@@ -68,6 +70,7 @@ namespace Vetoli.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpPost]
         public async Task<IActionResult> Ekle(EvcilHayvanFormVM girdi)
         {
@@ -108,6 +111,7 @@ namespace Vetoli.Controllers
             return RedirectToAction(nameof(Detay), new { id = sonuc.HayvanId });
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpGet]
         public async Task<IActionResult> Duzenle(int id)
         {
@@ -128,6 +132,7 @@ namespace Vetoli.Controllers
             return View(sonuc.Model);
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpPost]
         public async Task<IActionResult> Duzenle(int id, EvcilHayvanFormVM girdi)
         {
@@ -181,6 +186,7 @@ namespace Vetoli.Controllers
             return RedirectToAction(nameof(Detay), new { id = girdi.Id });
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpGet]
         public async Task<IActionResult> Sil(int id)
         {
@@ -201,6 +207,7 @@ namespace Vetoli.Controllers
             return View(sonuc.Model);
         }
 
+        [Authorize(Roles = Roller.Uye + "," + Roller.Admin)]
         [HttpPost, ActionName("Sil")]
         public async Task<IActionResult> SilOnay(int id)
         {

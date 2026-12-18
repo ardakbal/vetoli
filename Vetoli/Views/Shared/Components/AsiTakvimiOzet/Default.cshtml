@@ -2,7 +2,7 @@
 
 <section class="vetoli-card d-flex flex-column">
     <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
-        <div class="d-flex align-items-center gap-2.5">
+        <div class="d-flex align-items-center gap-3">
             <span class="icon-badge-cyan" style="width: 38px; height: 38px; font-size: 1.05rem;">
                 <i class="bi bi-shield-check"></i>
             </span>
@@ -28,7 +28,7 @@
 
     @if (!Model.EvcilHayvanId.HasValue)
     {
-        <div class="p-3.5 rounded-4 bg-light border text-center text-muted small">
+        <div class="p-4 rounded-4 bg-light border text-center text-muted small">
             <i class="bi bi-heart-pulse fs-3 text-primary d-block mb-1"></i>
             Kişisel aşı takvimi özetini görüntülemek için evcil hayvan profilinizi ekleyebilirsiniz.
             <div class="mt-2">
@@ -40,7 +40,7 @@
     }
     else if (Model.Asilar.Count == 0)
     {
-        <div class="p-3.5 rounded-4 bg-light border text-center text-muted small">
+        <div class="p-4 rounded-4 bg-light border text-center text-muted small">
             <i class="bi bi-shield-plus fs-3 text-primary d-block mb-1"></i>
             <strong>@Model.EvcilHayvanAdi</strong> için henüz kayıtlı aşı uygulaması bulunmuyor.
             <div class="mt-2">
@@ -55,7 +55,7 @@
     }
     else
     {
-        <div class="d-flex flex-column gap-2.5">
+        <div class="d-flex flex-column gap-3">
             @foreach (var asi in Model.Asilar)
             {
                 <div class="pet-bento-item @(asi.VurguluMu ? "is-active-pet" : "")">

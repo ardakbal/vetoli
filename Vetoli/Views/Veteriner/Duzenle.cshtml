@@ -65,7 +65,7 @@
                     @if (Model.AktiflikDegistirebilirMi)
                     {
                         <div class="col-12 col-md-6 d-flex align-items-end">
-                            <div class="form-check form-switch p-2.5 px-4 rounded-3 bg-light border w-100 mb-0">
+                            <div class="form-check form-switch p-3 px-4 rounded-3 bg-light border w-100 mb-0">
                                 <input asp-for="AktifMi" class="form-check-input" role="switch" />
                                 <label asp-for="AktifMi" class="form-check-label small fw-semibold text-dark ms-1"></label>
                             </div>
@@ -98,7 +98,7 @@
                                 var seciliMi = Model.SeciliHizmetIdleri.Contains(h.HizmetId);
                                 var hId = $"duzenleHizmet_{h.HizmetId}";
                                 <div class="col-12 col-md-6">
-                                    <label for="@hId" class="p-2.5 px-3 rounded-3 bg-white border d-flex align-items-center justify-content-between gap-2 w-100" style="cursor: pointer;">
+                                    <label for="@hId" class="p-3 px-3 rounded-3 bg-white border d-flex align-items-center justify-content-between gap-2 w-100" style="cursor: pointer;">
                                         <span class="d-flex align-items-center gap-2">
                                             <input type="checkbox" id="@hId" name="SeciliHizmetIdleri" value="@h.HizmetId" class="form-check-input mt-0" @(seciliMi ? "checked" : null) />
                                             <strong class="small text-dark">@h.Ad</strong>

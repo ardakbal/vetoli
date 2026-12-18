@@ -37,7 +37,7 @@
 <!-- Özet Sayaç Kartları -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-        <div class="vetoli-card p-3.5 h-100 d-flex align-items-center gap-3">
+        <div class="vetoli-card p-4 h-100 d-flex align-items-center gap-3">
             <span class="icon-badge-primary"><i class="bi bi-calendar3"></i></span>
             <div>
                 <span class="text-muted small d-block">Toplam Randevu</span>
@@ -46,7 +46,7 @@
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="vetoli-card p-3.5 h-100 d-flex align-items-center gap-3">
+        <div class="vetoli-card p-4 h-100 d-flex align-items-center gap-3">
             <span class="icon-badge-primary" style="background-color: #FEF3C7; color: #D97706;"><i class="bi bi-hourglass-split"></i></span>
             <div>
                 <span class="text-muted small d-block">Onay Bekleyen</span>
@@ -55,7 +55,7 @@
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="vetoli-card p-3.5 h-100 d-flex align-items-center gap-3">
+        <div class="vetoli-card p-4 h-100 d-flex align-items-center gap-3">
             <span class="icon-badge-cyan"><i class="bi bi-check2-circle"></i></span>
             <div>
                 <span class="text-muted small d-block">Onaylanan</span>
@@ -64,7 +64,7 @@
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="vetoli-card p-3.5 h-100 d-flex align-items-center gap-3">
+        <div class="vetoli-card p-4 h-100 d-flex align-items-center gap-3">
             <span class="icon-badge-emerald"><i class="bi bi-clipboard2-check"></i></span>
             <div>
                 <span class="text-muted small d-block">Tamamlanan</span>
@@ -165,7 +165,7 @@
                                 @r.ToplamUcret.ToString("N2", trKultur) ₺
                             </td>
                             <td class="text-center">
-                                <span class="badge rounded-pill @r.DurumRenkSinifi px-3 py-1.5">@r.DurumEtiketi</span>
+                                <span class="badge rounded-pill @r.DurumRenkSinifi px-3 py-1">@r.DurumEtiketi</span>
                             </td>
                             <td class="text-end text-nowrap">
                                 <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id"

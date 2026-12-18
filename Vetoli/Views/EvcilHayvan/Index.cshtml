@@ -103,7 +103,7 @@ else
                                 <form asp-controller="Account" asp-action="AktifHayvanSec" method="post">
                                     <input type="hidden" name="hayvanId" value="@hayvan.Id" />
                                     <input type="hidden" name="returnUrl" value="/EvcilHayvan" />
-                                    <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1" style="font-size: 0.74rem;">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1" style="font-size: 0.74rem;">
                                         Aktif Seç
                                     </button>
                                 </form>
@@ -131,7 +131,7 @@ else
                             </div>
                         </div>
 
-                        <div class="p-2.5 px-3 rounded-3 mb-3 d-flex align-items-center justify-content-between small @(hayvan.YaklasanAsiAcilMi ? "bg-warning-subtle text-warning-emphasis" : "bg-light text-secondary")">
+                        <div class="p-3 px-3 rounded-3 mb-3 d-flex align-items-center justify-content-between small @(hayvan.YaklasanAsiAcilMi ? "bg-warning-subtle text-warning-emphasis" : "bg-light text-secondary")">
                             <span class="fw-semibold">
                                 <i class="bi bi-shield-plus me-1"></i>@hayvan.YaklasanAsiOzeti
                             </span>

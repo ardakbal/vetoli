@@ -94,7 +94,7 @@
 <!-- 2. Çoklu Klinik Denetim ve Durum Yönetimi -->
 <section class="vetoli-card mb-4">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-        <div class="d-flex align-items-center gap-2.5">
+        <div class="d-flex align-items-center gap-3">
             <span class="icon-badge-cyan">
                 <i class="bi bi-building-gear"></i>
             </span>
@@ -140,7 +140,7 @@
                             <small class="text-muted">@k.HekimSayisi Hekim • @k.HizmetSayisi Hizmet</small>
                         </td>
                         <td class="text-center">
-                            <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1 fw-semibold">@k.RandevuSayisi</span>
+                            <span class="badge rounded-pill bg-light text-dark border px-3 py-1 fw-semibold">@k.RandevuSayisi</span>
                         </td>
                         <td class="text-end fw-bold text-primary text-nowrap">
                             @k.Ciro.ToString("N2", trKultur) ₺
@@ -148,20 +148,20 @@
                         <td class="text-center">
                             @if (k.AktifMi)
                             {
-                                <span class="badge rounded-pill bg-success-subtle text-success px-2.5 py-1">Aktif</span>
+                                <span class="badge rounded-pill bg-success-subtle text-success px-3 py-1">Aktif</span>
                             }
                             else
                             {
-                                <span class="badge rounded-pill bg-danger-subtle text-danger px-2.5 py-1">Pasif</span>
+                                <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-1">Pasif</span>
                             }
                         </td>
                         <td class="text-end text-nowrap">
                             <a asp-controller="Klinik" asp-action="Detay" asp-route-id="@k.Id"
-                               class="btn btn-sm btn-light border rounded-pill px-2.5 me-1">
+                               class="btn btn-sm btn-light border rounded-pill px-3 me-1">
                                 Detay
                             </a>
                             <a asp-controller="Klinik" asp-action="Duzenle" asp-route-id="@k.Id"
-                               class="btn btn-sm btn-light border rounded-pill px-2.5 me-1" title="Düzenle">
+                               class="btn btn-sm btn-light border rounded-pill px-3 me-1" title="Düzenle">
                                 <i class="bi bi-pencil"></i>
                             </a>
                             <form asp-controller="Yonetim" asp-action="KlinikDurumDegistir" asp-route-id="@k.Id" method="post" class="d-inline">
@@ -181,7 +181,7 @@
 <!-- 3. Kullanıcı Hesapları ve Rol Yönetimi (LINQ Filtreleme) -->
 <section class="vetoli-card mb-4">
     <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
-        <div class="d-flex align-items-center gap-2.5">
+        <div class="d-flex align-items-center gap-3">
             <span class="icon-badge-primary">
                 <i class="bi bi-person-lock"></i>
             </span>
@@ -246,7 +246,7 @@
                                         Roller.Veteriner => "bg-info-subtle text-info-emphasis",
                                         _ => "bg-primary-subtle text-primary"
                                     };
-                                    <span class="badge rounded-pill @rolSinifi px-2.5 py-1">@r</span>
+                                    <span class="badge rounded-pill @rolSinifi px-3 py-1">@r</span>
                                 }
                             </div>
                         </td>
@@ -271,7 +271,7 @@
                         <td class="text-end text-nowrap">
                             @if (u.KendiHesabiMi)
                             {
-                                <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-1.5">
+                                <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-1">
                                     <i class="bi bi-shield-check me-1"></i>Aktif Oturum
                                 </span>
                             }
@@ -296,7 +296,7 @@
 <!-- 4. Sistem Geneli Son Randevu Kayıtları -->
 <section class="vetoli-card">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-        <div class="d-flex align-items-center gap-2.5">
+        <div class="d-flex align-items-center gap-3">
             <span class="icon-badge-emerald">
                 <i class="bi bi-calendar2-week"></i>
             </span>

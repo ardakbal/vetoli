@@ -16,8 +16,8 @@
         <a href="#apiJsonDenetciKarti" class="btn btn-vetoli-soft">
             <i class="bi bi-braces me-1"></i>Canlı DTO / JSON Yanıtı
         </a>
-        <a asp-controller="Randevu" asp-action="Olustur" class="btn btn-vetoli-primary rounded-pill">
-            <i class="bi bi-calendar2-plus me-1"></i>Randevu Al
+        <a asp-controller="Randevu" asp-action="Yonetim" class="btn btn-vetoli-primary rounded-pill">
+            <i class="bi bi-clipboard2-pulse me-1"></i>Randevu Kuyruğu
         </a>
     </div>
 </div>
@@ -28,7 +28,7 @@
     <div class="col-12 col-xl-6">
         <section class="vetoli-card h-100">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-                <div class="d-flex align-items-center gap-2.5">
+                <div class="d-flex align-items-center gap-3">
                     <span class="icon-badge-primary">
                         <i class="bi bi-calendar2-check"></i>
                     </span>
@@ -39,7 +39,7 @@
                 </div>
             </div>
 
-            <div class="row g-2.5 align-items-end mb-3">
+            <div class="row g-3 align-items-end mb-3">
                 <div class="col-12 col-md-6">
                     <label for="apiUygunHizmetSecici" class="form-label">Klinik Hizmeti (Süre &amp; Ücret)</label>
                     <select id="apiUygunHizmetSecici" asp-items="Model.Hizmetler" class="form-select"></select>
@@ -59,7 +59,7 @@
                 </div>
             </div>
 
-            <div id="apiUygunSonucAlani" class="d-flex flex-column gap-2.5">
+            <div id="apiUygunSonucAlani" class="d-flex flex-column gap-3">
                 <div class="p-3 rounded-4 bg-light border text-center text-muted small">
                     Uygun hekim ve boş saat verileri REST API üzerinden yükleniyor...
                 </div>
@@ -71,7 +71,7 @@
     <div class="col-12 col-xl-6">
         <section class="vetoli-card h-100">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-                <div class="d-flex align-items-center gap-2.5">
+                <div class="d-flex align-items-center gap-3">
                     <span class="icon-badge-cyan">
                         <i class="bi bi-shield-check"></i>
                     </span>
@@ -94,7 +94,7 @@
             }
             else
             {
-                <div class="row g-2.5 align-items-end mb-3">
+                <div class="row g-3 align-items-end mb-3">
                     <div class="col-12 col-sm-8">
                         <label for="apiAsiHayvanSecici" class="form-label">Yetkili Olduğunuz Evcil Hayvan</label>
                         <select id="apiAsiHayvanSecici" asp-items="Model.ErisilebilirHayvanlar" class="form-select"></select>
@@ -106,7 +106,7 @@
                     </div>
                 </div>
 
-                <div id="apiAsiSonucAlani" class="d-flex flex-column gap-2.5">
+                <div id="apiAsiSonucAlani" class="d-flex flex-column gap-3">
                     <div class="p-3 rounded-4 bg-light border text-center text-muted small">
                         Aşı geçmişi ve yaklaşan rapel takvimi REST API üzerinden yükleniyor...
                     </div>
@@ -119,7 +119,7 @@
 <!-- Orta Bölüm: 3) Hizmet Türüne Göre Randevu Sayısı ve Ciro Raporu (GET /api/rapor/hizmet-ciro) -->
 <section class="vetoli-card mb-4">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-        <div class="d-flex align-items-center gap-2.5">
+        <div class="d-flex align-items-center gap-3">
             <span class="icon-badge-emerald">
                 <i class="bi bi-cash-stack"></i>
             </span>
@@ -132,7 +132,7 @@
 
     @if (Model.CiroRaporuGorebilirMi)
     {
-        <div class="row g-2.5 align-items-end mb-3">
+        <div class="row g-3 align-items-end mb-3">
             <div class="col-12 col-md-4">
                 <label for="apiCiroKlinikSecici" class="form-label">Klinik Kapsamı</label>
                 <select id="apiCiroKlinikSecici" asp-items="Model.CiroRaporKlinikleri" class="form-select"></select>
@@ -179,7 +179,7 @@
 <!-- Alt Bölüm: 4) Tüm Veteriner Hekimler LINQ Filtreleme (GET /api/rapor/veterinerler) -->
 <section class="vetoli-card mb-4">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-        <div class="d-flex align-items-center gap-2.5">
+        <div class="d-flex align-items-center gap-3">
             <span class="icon-badge-primary">
                 <i class="bi bi-person-badge"></i>
             </span>
@@ -190,7 +190,7 @@
         </div>
     </div>
 
-    <div class="row g-2.5 align-items-end mb-3">
+    <div class="row g-3 align-items-end mb-3">
         <div class="col-12 col-md-4">
             <label for="apiVetKlinikSecici" class="form-label">Veteriner Kliniği</label>
             <select id="apiVetKlinikSecici" asp-items="Model.Klinikler" class="form-select"></select>
@@ -221,7 +221,7 @@
 <!-- Sunum & Geliştirici Denetçisi: Son Çağrılan REST API Ucu, HTTP Durum Kodu ve Ham DTO JSON Yanıtı -->
 <section class="vetoli-card" id="apiJsonDenetciKarti">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-        <div class="d-flex align-items-center gap-2.5">
+        <div class="d-flex align-items-center gap-3">
             <span class="icon-badge-cyan">
                 <i class="bi bi-code-slash"></i>
             </span>
@@ -232,8 +232,8 @@
         </div>
 
         <div class="d-flex align-items-center gap-2">
-            <code id="apiSonIstekAdresi" class="px-2.5 py-1 rounded-3 bg-light border text-dark small">GET /api/rapor/veterinerler</code>
-            <span id="apiSonDurumRozeti" class="badge rounded-pill bg-success-subtle text-success px-3 py-1.5">200 OK</span>
+            <code id="apiSonIstekAdresi" class="px-3 py-1 rounded-3 bg-light border text-dark small">GET /api/rapor/veterinerler</code>
+            <span id="apiSonDurumRozeti" class="badge rounded-pill bg-success-subtle text-success px-3 py-1">200 OK</span>
         </div>
     </div>
 

@@ -6,6 +6,8 @@
     string[] haftaGunAdlari = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
     var seciliHucre = Model.TakvimHucreleri.FirstOrDefault(h => h.SeciliGunMu);
     var seciliGunEtkinlikVarMi = seciliHucre != null && seciliHucre.Etkinlikler.Count > 0;
+    bool hayvanSahibiModu = User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin);
+    bool klinikYonetimModu = User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin);
 }
 
 <!-- 1. Üst Karşılama Kartı (Stitch Screen 3 Greeting Section — Saf Bootstrap 5) -->
@@ -31,7 +33,7 @@
             <div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                     <h1 class="h4 brand-font fw-bold mb-0">Merhaba, @Model.IlkAd 👋</h1>
-                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-2.5 py-1">
+                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-1">
                         @Model.RolEtiketi
                     </span>
                 </div>
@@ -62,7 +64,7 @@
 
                 @if (Model.Hayvanlar.Count > 1)
                 {
-                    <div class="d-flex flex-wrap align-items-center gap-1.5 mt-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
                         <span class="text-muted" style="font-size: 0.75rem;">Aktif Dost:</span>
                         @foreach (var h in Model.Hayvanlar)
                         {
@@ -70,7 +72,7 @@
                                 <input type="hidden" name="hayvanId" value="@h.Id" />
                                 <input type="hidden" name="returnUrl" value="@($"/Home/Panel?yil={Model.Yil}&ay={Model.Ay}")" />
                                 <button type="submit"
-                                        class="btn btn-sm rounded-pill px-2.5 py-0.5 @(h.AktifSeciliMi ? "btn-primary fw-semibold" : "btn-light border text-secondary")"
+                                        class="btn btn-sm rounded-pill px-3 py-1 @(h.AktifSeciliMi ? "btn-primary fw-semibold" : "btn-light border text-secondary")"
                                         style="font-size: 0.76rem;">
                                     @h.Ad (@h.Tur)
                                 </button>
@@ -82,27 +84,24 @@
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <a asp-controller="VetolAi" asp-action="Index" class="btn btn-vetoli-gradient">
-                <i class="bi bi-stars me-1"></i>VetolAI'ya Sor
-            </a>
-            <a asp-controller="Randevu" asp-action="Olustur" class="btn btn-vetoli-primary rounded-pill">
-                <i class="bi bi-plus-lg me-1"></i>Randevu Al
-            </a>
+            @if (hayvanSahibiModu)
+            {
+                <a asp-controller="Randevu" asp-action="Olustur" class="btn btn-vetoli-primary rounded-pill">
+                    <i class="bi bi-plus-lg me-1"></i>Randevu Al
+                </a>
+            }
             @if (Model.AdminMi)
             {
                 <a asp-controller="Yonetim" asp-action="Index" class="btn btn-vetoli-turquoise">
                     <i class="bi bi-shield-lock me-1"></i>Sistem Yönetimi
                 </a>
             }
-            else if (Model.OperasyonOzeti.GosterilsinMi)
+            else if (klinikYonetimModu && Model.OperasyonOzeti.GosterilsinMi)
             {
                 <a asp-controller="Randevu" asp-action="Yonetim" class="btn btn-vetoli-turquoise">
                     <i class="bi bi-clipboard2-pulse me-1"></i>Onay Kuyruğu (@Model.OperasyonOzeti.BekleyenOnaySayisi)
                 </a>
             }
-            <a asp-controller="Account" asp-action="Ayarlar" class="btn btn-vetoli-soft">
-                <i class="bi bi-gear me-1"></i>Ayarlar
-            </a>
         </div>
     </div>
 </div>
@@ -112,7 +111,7 @@
 {
     <section class="vetoli-card mb-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-            <div class="d-flex align-items-center gap-2.5">
+            <div class="d-flex align-items-center gap-3">
                 <span class="icon-badge-primary">
                     <i class="bi bi-clipboard2-pulse"></i>
                 </span>
@@ -225,7 +224,7 @@
                                     {
                                         <form asp-controller="Randevu" asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
                                             <input type="hidden" name="returnUrl" value="/Home/Panel" />
-                                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-2.5 py-1 me-1" style="font-size: 0.76rem;">
+                                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 py-1 me-1" style="font-size: 0.76rem;">
                                                 Onayla
                                             </button>
                                         </form>
@@ -233,12 +232,12 @@
                                     @if (r.MuayeneGirilebilirMi)
                                     {
                                         <a asp-controller="Randevu" asp-action="Muayene" asp-route-id="@r.Id"
-                                           class="btn btn-sm btn-primary rounded-pill px-2.5 py-1 me-1" style="font-size: 0.76rem;">
+                                           class="btn btn-sm btn-primary rounded-pill px-3 py-1 me-1" style="font-size: 0.76rem;">
                                             Muayene Gir
                                         </a>
                                     }
                                     <a asp-controller="Randevu" asp-action="Detay" asp-route-id="@r.Id"
-                                       class="btn btn-sm btn-light border rounded-pill px-2.5 py-1" style="font-size: 0.76rem;">
+                                       class="btn btn-sm btn-light border rounded-pill px-3 py-1" style="font-size: 0.76rem;">
                                         Detay
                                     </a>
                                 </td>
@@ -258,13 +257,13 @@
         <section class="vetoli-card" id="panelTakvimKarti">
             <!-- Takvim Üst Barı -->
             <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
-                <div class="d-flex flex-wrap align-items-center gap-2.5">
+                <div class="d-flex flex-wrap align-items-center gap-3">
                     <span class="icon-badge-primary" style="width: 40px; height: 40px; font-size: 1.1rem;">
                         <i class="bi bi-calendar3"></i>
                     </span>
                     <h2 class="h5 brand-font fw-bold mb-0">@Model.AyYilBasligi</h2>
 
-                    <div class="d-inline-flex align-items-center bg-light border rounded-3 p-0.5 ms-1">
+                    <div class="d-inline-flex align-items-center bg-light border rounded-3 p-1 ms-1">
                         <a asp-controller="Home"
                            asp-action="Panel"
                            asp-route-yil="@Model.OncekiYil"
@@ -285,7 +284,7 @@
 
                     <a asp-controller="Home"
                        asp-action="Panel"
-                       class="badge rounded-pill bg-primary-subtle text-primary px-3 py-1.5 fw-semibold">
+                       class="badge rounded-pill bg-primary-subtle text-primary px-3 py-1 fw-semibold">
                         Bugün
                     </a>
                 </div>
@@ -365,7 +364,7 @@
                                     </div>
 
                                     <div class="d-flex align-items-center gap-2">
-                                        <span class="badge rounded-pill @etk.DurumRozetSinifi px-3 py-1.5">
+                                        <span class="badge rounded-pill @etk.DurumRozetSinifi px-3 py-1">
                                             @etk.DurumEtiketi
                                         </span>
                                         <a asp-controller="@etk.DetayController"
@@ -377,34 +376,34 @@
                                     </div>
                                 </div>
 
-                                <div class="row g-2.5 mb-2.5">
+                                <div class="row g-3 mb-3">
                                     <div class="col-12 col-sm-6 col-lg-3">
-                                        <div class="bg-white p-2.5 px-3 rounded-3 border h-100">
+                                        <div class="bg-white p-3 px-3 rounded-3 border h-100">
                                             <span class="text-muted d-block" style="font-size: 0.72rem;">@etk.Alan1Baslik</span>
                                             <strong class="text-dark small d-block text-truncate" title="@etk.Alan1Deger">@etk.Alan1Deger</strong>
                                         </div>
                                     </div>
                                     <div class="col-12 col-sm-6 col-lg-3">
-                                        <div class="bg-white p-2.5 px-3 rounded-3 border h-100">
+                                        <div class="bg-white p-3 px-3 rounded-3 border h-100">
                                             <span class="text-muted d-block" style="font-size: 0.72rem;">@etk.Alan2Baslik</span>
                                             <strong class="text-dark small d-block text-truncate" title="@etk.Alan2Deger">@etk.Alan2Deger</strong>
                                         </div>
                                     </div>
                                     <div class="col-12 col-sm-6 col-lg-3">
-                                        <div class="bg-white p-2.5 px-3 rounded-3 border h-100">
+                                        <div class="bg-white p-3 px-3 rounded-3 border h-100">
                                             <span class="text-muted d-block" style="font-size: 0.72rem;">@etk.Alan3Baslik</span>
                                             <strong class="text-primary small d-block text-truncate" title="@etk.Alan3Deger">@etk.Alan3Deger</strong>
                                         </div>
                                     </div>
                                     <div class="col-12 col-sm-6 col-lg-3">
-                                        <div class="bg-white p-2.5 px-3 rounded-3 border h-100">
+                                        <div class="bg-white p-3 px-3 rounded-3 border h-100">
                                             <span class="text-muted d-block" style="font-size: 0.72rem;">@etk.Alan4Baslik</span>
                                             <strong class="text-dark small d-block text-truncate" title="@etk.Alan4Deger">@etk.Alan4Deger</strong>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="bg-white p-3 rounded-3 border d-flex align-items-start gap-2.5">
+                                <div class="bg-white p-3 rounded-3 border d-flex align-items-start gap-3">
                                     <i class="bi bi-journal-medical text-info fs-5 flex-shrink-0"></i>
                                     <div class="small">
                                         <strong class="text-secondary d-block">Hekim Notu &amp; Klinik Açıklama:</strong>
@@ -420,7 +419,7 @@
                 <div id="bosGunDetayPaneli"
                      class="cal-day-detail-strip @(seciliGunEtkinlikVarMi ? "d-none" : "")">
                     <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
-                        <div class="d-flex align-items-center gap-2.5">
+                        <div class="d-flex align-items-center gap-3">
                             <span class="icon-badge-primary" style="width: 36px; height: 36px; font-size: 1rem;">
                                 <i class="bi bi-calendar2-event"></i>
                             </span>
@@ -432,13 +431,16 @@
                             </div>
                         </div>
 
-                        <a asp-controller="Randevu"
-                           asp-action="Olustur"
-                           id="bosGunRandevuLink"
-                           data-base-url="@Url.Action("Olustur", "Randevu")"
-                           class="btn btn-sm btn-vetoli-primary rounded-pill px-3 text-nowrap">
-                            <i class="bi bi-calendar2-plus me-1"></i>Yeni Randevu Planla
-                        </a>
+                        @if (hayvanSahibiModu)
+                        {
+                            <a asp-controller="Randevu"
+                               asp-action="Olustur"
+                               id="bosGunRandevuLink"
+                               data-base-url="@Url.Action("Olustur", "Randevu")"
+                               class="btn btn-sm btn-vetoli-primary rounded-pill px-3 text-nowrap">
+                                <i class="bi bi-calendar2-plus me-1"></i>Yeni Randevu Planla
+                            </a>
+                        }
                     </div>
                 </div>
             </div>
@@ -460,7 +462,7 @@
                                 <span class="text-muted small">kg</span>
                             </div>
                             <span class="text-success fw-semibold" style="font-size: 0.74rem;">
-                                <i class="bi bi-check2-circle me-0.5"></i>@Model.AktifHayvanYasMetni
+                                <i class="bi bi-check2-circle me-1"></i>@Model.AktifHayvanYasMetni
                             </span>
                         </div>
                     </div>
@@ -521,26 +523,44 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-12 col-md-4">
-                    <a asp-controller="EvcilHayvan" asp-action="Ekle" class="vetoli-card p-4 h-100 d-flex align-items-center gap-3 text-dark">
-                        <span class="icon-badge-emerald" style="width: 48px; height: 48px;"><i class="bi bi-plus-circle"></i></span>
-                        <div>
-                            <span class="text-muted small d-block">Kişisel Karne</span>
-                            <strong class="brand-font fw-bold text-primary">Evcil Hayvan Ekle</strong>
-                        </div>
-                    </a>
-                </div>
+                @if (hayvanSahibiModu)
+                {
+                    <div class="col-12 col-md-4">
+                        <a asp-controller="EvcilHayvan" asp-action="Ekle" class="vetoli-card p-4 h-100 d-flex align-items-center gap-3 text-dark">
+                            <span class="icon-badge-emerald" style="width: 48px; height: 48px;"><i class="bi bi-plus-circle"></i></span>
+                            <div>
+                                <span class="text-muted small d-block">Kişisel Karne</span>
+                                <strong class="brand-font fw-bold text-primary">Evcil Hayvan Ekle</strong>
+                            </div>
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="col-12 col-md-4">
+                        <a asp-controller="Randevu" asp-action="Yonetim" class="vetoli-card p-4 h-100 d-flex align-items-center gap-3 text-dark">
+                            <span class="icon-badge-emerald" style="width: 48px; height: 48px;"><i class="bi bi-clipboard2-pulse"></i></span>
+                            <div>
+                                <span class="text-muted small d-block">Klinik Operasyonu</span>
+                                <strong class="brand-font fw-bold text-primary">Randevu &amp; Muayene</strong>
+                            </div>
+                        </a>
+                    </div>
+                }
             </div>
         }
     </div>
 
-    <!-- Sağ Sütun (4/12): ViewComponent Aşı Takvimi Özeti + Yönetilen Klinikler + VetolAI + Klinik Mini Kart -->
+    <!-- Sağ Sütun (4/12): Sadeleştirilmiş Rol Odaklı Özet -->
     <div class="col-12 col-xl-4 d-flex flex-column gap-4">
 
-        <!-- Dinamik ViewComponent: Seçili Hayvanın Aşı Takvimi Özeti (Hafta 3 §3.2) -->
-        <vc:asi-takvimi-ozet hayvan-id="@Model.AktifHayvanId"></vc:asi-takvimi-ozet>
+        @if (hayvanSahibiModu)
+        {
+            <!-- Dinamik ViewComponent: Seçili Hayvanın Aşı Takvimi Özeti (Hafta 3 §3.2) -->
+            <vc:asi-takvimi-ozet hayvan-id="@Model.AktifHayvanId"></vc:asi-takvimi-ozet>
+        }
 
-        @if (Model.YonetilenKlinikler.Count > 0)
+        @if (klinikYonetimModu && Model.YonetilenKlinikler.Count > 0)
         {
             <section class="vetoli-card">
                 <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
@@ -553,7 +573,7 @@
                     <a asp-controller="Klinik" asp-action="Olustur" class="small fw-semibold text-primary">+ Yeni</a>
                 </div>
 
-                <div class="d-flex flex-column gap-2.5">
+                <div class="d-flex flex-column gap-3">
                     @foreach (var klinik in Model.YonetilenKlinikler)
                     {
                         <div class="pet-bento-item is-active-pet">
@@ -577,80 +597,27 @@
             </section>
         }
 
-        <!-- VetolAI Asistan Hızlı Önizleme Kartı (Stitch VetolAI Quick Assistant) -->
+        <!-- VetolAI Kısa Erişim Kartı -->
         <section class="vetoli-card vetolai-preview-card">
-            <div class="d-flex align-items-center justify-content-between pb-3">
-                <div class="d-flex align-items-center gap-2.5">
-                    <span class="brand-icon-box-solid">
-                        <i class="bi bi-stars"></i>
-                    </span>
-                    <div>
-                        <div class="d-flex align-items-center gap-1.5">
-                            <h2 class="h5 brand-font fw-bold mb-0">VetolAI Asistan</h2>
-                            <span class="badge-ai-pill">AI</span>
-                        </div>
-                        <small class="text-muted">MCP Destekli 7/24 Klinik Karar Desteği</small>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="brand-icon-box-solid">
+                    <i class="bi bi-stars"></i>
+                </span>
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h2 class="h6 brand-font fw-bold mb-0">VetolAI (MCP)</h2>
+                        <span class="badge-ai-pill">AI</span>
                     </div>
+                    <small class="text-muted">Aşı takvimi ve uygun saat asistanı</small>
                 </div>
-                <span class="rounded-circle bg-success" style="width: 10px; height: 10px;" title="Aktif"></span>
-            </div>
-
-            <div class="p-3 rounded-4 bg-light border small mb-2.5 d-flex align-items-start gap-2">
-                <span class="badge rounded-circle bg-primary-subtle text-primary p-2 fw-bold">@Model.BasHarfler</span>
-                <em class="text-secondary">@Model.VetolAiSoruOrnegi</em>
-            </div>
-
-            <div class="p-3 rounded-4 border small mb-3" style="background-color: var(--soft-cyan-tint); border-color: rgba(6, 182, 212, 0.28) !important;">
-                <strong class="d-block mb-1" style="color: var(--turquoise-dark);">
-                    <i class="bi bi-stars me-1"></i>VetolAI Yanıtı:
-                </strong>
-                <span class="text-dark">@Model.VetolAiYanitOnizleme</span>
             </div>
 
             <a asp-controller="VetolAi"
                asp-action="Index"
-               class="btn btn-vetoli-gradient w-100 py-2.5 d-inline-flex align-items-center justify-content-center gap-2">
-                <span>VetolAI Asistanı Aç</span>
+               class="btn btn-vetoli-gradient w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+                <span>VetolAI Konsolunu Aç</span>
                 <i class="bi bi-arrow-right"></i>
             </a>
         </section>
-
-        <!-- Klinik İletişim Mini Kartı (Stitch Clinic Details Mini Card) -->
-        <div class="vetoli-card p-4 d-flex align-items-center justify-content-between gap-3">
-            <div class="d-flex align-items-center gap-3 min-w-0">
-                <span class="icon-badge-primary">
-                    <i class="bi bi-hospital"></i>
-                </span>
-                <div class="min-w-0">
-                    @if (Model.KlinikKartId.HasValue)
-                    {
-                        <a asp-controller="Klinik"
-                           asp-action="Detay"
-                           asp-route-id="@Model.KlinikKartId.Value"
-                           class="fw-bold text-dark d-block text-truncate">
-                            @Model.KlinikKartAdi
-                        </a>
-                    }
-                    else
-                    {
-                        <strong class="text-dark d-block text-truncate">@Model.KlinikKartAdi</strong>
-                    }
-                    <small class="text-muted d-block text-truncate">
-                        Acil Hat: @Model.KlinikKartTelefon
-                        @if (!string.IsNullOrWhiteSpace(Model.KlinikKartKonum))
-                        {
-                            <span>• @Model.KlinikKartKonum</span>
-                        }
-                    </small>
-                </div>
-            </div>
-
-            <a href="tel:@Model.KlinikKartTelefon.Replace(" ", "")"
-               class="btn btn-light border rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0 text-primary"
-               style="width: 40px; height: 40px;"
-               title="Kliniği Ara">
-                <i class="bi bi-telephone-fill"></i>
-            </a>
-        </div>
     </div>
 </div>

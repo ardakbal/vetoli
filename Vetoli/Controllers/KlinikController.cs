@@ -7,7 +7,7 @@ using Vetoli.Services;
 
 namespace Vetoli.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = Roller.Veteriner + "," + Roller.Admin)]
     public class KlinikController : Controller
     {
         private readonly IKlinikServisi _klinikServisi;

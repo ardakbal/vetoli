@@ -7,9 +7,18 @@
 }
 
 <div class="mb-3">
-    <a asp-controller="EvcilHayvan" asp-action="Index" class="small fw-semibold text-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Evcil Hayvanlarıma Dön
-    </a>
+    @if (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin))
+    {
+        <a asp-controller="EvcilHayvan" asp-action="Index" class="small fw-semibold text-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Evcil Hayvanlarıma Dön
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Randevu" asp-action="Yonetim" class="small fw-semibold text-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Randevu Kuyruğuna Dön
+        </a>
+    }
 </div>
 
 <!-- Üst Evcil Hayvan Kimlik ve Özet Metrik Kartı -->
@@ -30,15 +39,15 @@
             <div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                     <h1 class="h3 brand-font fw-bold mb-0">@Model.Ad</h1>
-                    <span class="badge rounded-pill bg-primary-subtle text-primary px-2.5 py-1">
+                    <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-1">
                         @Model.Tur • @Model.Irk
                     </span>
-                    <span class="badge rounded-pill bg-light text-secondary border px-2.5 py-1">
+                    <span class="badge rounded-pill bg-light text-secondary border px-3 py-1">
                         @Model.Cinsiyet
                     </span>
                     @if (Model.AktifSeciliMi)
                     {
-                        <span class="badge rounded-pill bg-success-subtle text-success px-2.5 py-1">
+                        <span class="badge rounded-pill bg-success-subtle text-success px-3 py-1">
                             Aktif Can Dostu
                         </span>
                     }
@@ -96,7 +105,7 @@
     <div class="col-12 col-xl-7">
         <section class="vetoli-card">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-                <div class="d-flex align-items-center gap-2.5">
+                <div class="d-flex align-items-center gap-3">
                     <span class="icon-badge-cyan">
                         <i class="bi bi-shield-check"></i>
                     </span>
@@ -140,13 +149,13 @@
                                 <div>
                                     <div class="d-flex flex-wrap align-items-center gap-2">
                                         <strong class="text-dark fs-6">@asi.AsiAdi</strong>
-                                        <span class="badge rounded-pill @asi.DurumRenkSinifi px-2.5 py-1">
+                                        <span class="badge rounded-pill @asi.DurumRenkSinifi px-3 py-1">
                                             @asi.DurumEtiketi
                                         </span>
                                     </div>
                                     @if (!string.IsNullOrWhiteSpace(asi.UygulayanHekimAdi))
                                     {
-                                        <small class="text-muted d-block mt-0.5">
+                                        <small class="text-muted d-block mt-1">
                                             <i class="bi bi-person-badge text-primary me-1"></i>@asi.UygulayanHekimAdi
                                         </small>
                                     }
@@ -156,14 +165,14 @@
                                     @if (asi.KullaniciDuzenleyebilirMi)
                                     {
                                         <a asp-controller="Asi" asp-action="Duzenle" asp-route-id="@asi.Id"
-                                           class="btn btn-sm btn-light border rounded-pill px-2.5" title="Aşı Kaydını Düzenle">
+                                           class="btn btn-sm btn-light border rounded-pill px-3" title="Aşı Kaydını Düzenle">
                                             <i class="bi bi-pencil"></i>
                                         </a>
                                     }
                                     @if (asi.KullaniciSilebilirMi)
                                     {
                                         <a asp-controller="Asi" asp-action="Sil" asp-route-id="@asi.Id"
-                                           class="btn btn-sm btn-outline-danger rounded-pill px-2.5" title="Aşı Kaydını Sil">
+                                           class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Aşı Kaydını Sil">
                                             <i class="bi bi-trash3"></i>
                                         </a>
                                     }
@@ -187,7 +196,7 @@
 
                             @if (!string.IsNullOrWhiteSpace(asi.Notlar))
                             {
-                                <div class="p-2.5 px-3 rounded-3 bg-white border small text-secondary">
+                                <div class="p-3 px-3 rounded-3 bg-white border small text-secondary">
                                     <i class="bi bi-journal-text text-info me-1"></i>@asi.Notlar
                                 </div>
                             }
@@ -202,7 +211,7 @@
     <div class="col-12 col-xl-5">
         <section class="vetoli-card">
             <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
-                <div class="d-flex align-items-center gap-2.5">
+                <div class="d-flex align-items-center gap-3">
                     <span class="icon-badge-primary">
                         <i class="bi bi-clipboard2-pulse"></i>
                     </span>
@@ -211,7 +220,7 @@
                         <small class="text-muted">Hekim muayene notları ve randevular</small>
                     </div>
                 </div>
-                <span class="badge rounded-pill bg-light text-dark border px-2.5 py-1 fw-bold">
+                <span class="badge rounded-pill bg-light text-dark border px-3 py-1 fw-bold">
                     @Model.MuayeneGecmisi.Count Kayıt
                 </span>
             </div>
@@ -257,8 +266,8 @@
 
                             @if (!string.IsNullOrWhiteSpace(kayit.MuayeneNotu))
                             {
-                                <div class="p-2.5 rounded-3 bg-light border small text-dark mt-2">
-                                    <strong class="d-block text-primary mb-0.5"><i class="bi bi-clipboard2-check me-1"></i>Hekim Muayene Notu:</strong>
+                                <div class="p-3 rounded-3 bg-light border small text-dark mt-2">
+                                    <strong class="d-block text-primary mb-1"><i class="bi bi-clipboard2-check me-1"></i>Hekim Muayene Notu:</strong>
                                     @kayit.MuayeneNotu
                                 </div>
                             }

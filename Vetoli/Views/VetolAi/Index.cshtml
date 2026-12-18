@@ -22,16 +22,25 @@
         <a href="#mcpInspectorRehberKarti" class="btn btn-vetoli-soft">
             <i class="bi bi-terminal me-1"></i>MCP Inspector Rehberi
         </a>
-        <a asp-controller="Randevu" asp-action="Index" class="btn btn-vetoli-primary rounded-pill">
-            <i class="bi bi-calendar2-check me-1"></i>Randevularım
-        </a>
+        @if (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin))
+        {
+            <a asp-controller="Randevu" asp-action="Index" class="btn btn-vetoli-primary rounded-pill">
+                <i class="bi bi-calendar2-check me-1"></i>Randevularım
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Randevu" asp-action="Yonetim" class="btn btn-vetoli-primary rounded-pill">
+                <i class="bi bi-clipboard2-pulse me-1"></i>Randevu Kuyruğu
+            </a>
+        }
     </div>
 </div>
 
 <!-- 1. Kişisel MCP Erişim Anahtarı ve Yetkilendirme Kartı (Ödev §6.4) -->
 <section class="vetoli-card mb-4">
     <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 pb-3 mb-3 border-bottom">
-        <div class="d-flex align-items-center gap-2.5">
+        <div class="d-flex align-items-center gap-3">
             <span class="brand-icon-box-solid">
                 <i class="bi bi-key-fill"></i>
             </span>
@@ -111,7 +120,7 @@
         <!-- Hızlı Protokol Durumu & Araç Keşfi -->
         <section class="vetoli-card">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-                <div class="d-flex align-items-center gap-2.5">
+                <div class="d-flex align-items-center gap-3">
                     <span class="icon-badge-cyan">
                         <i class="bi bi-plug-fill"></i>
                     </span>
@@ -137,7 +146,7 @@
 
         <!-- Araç A: asi_takvimi(hayvanAdi) -->
         <section class="vetoli-card">
-            <div class="d-flex align-items-center gap-2.5 pb-3 mb-3 border-bottom">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
                 <span class="icon-badge-primary">
                     <i class="bi bi-shield-plus"></i>
                 </span>
@@ -147,7 +156,7 @@
                 </div>
             </div>
 
-            <div class="row g-2.5 align-items-end">
+            <div class="row g-3 align-items-end">
                 <div class="col-12 col-sm-8">
                     <label for="mcpHayvanAdiGirdi" class="form-label">Evcil Hayvan Adı (<code>hayvanAdi</code>)</label>
                     <input type="text"
@@ -166,7 +175,7 @@
 
         <!-- Araç B: uygun_saatler(hizmetId, tarih) -->
         <section class="vetoli-card">
-            <div class="d-flex align-items-center gap-2.5 pb-3 mb-3 border-bottom">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
                 <span class="icon-badge-cyan">
                     <i class="bi bi-clock-history"></i>
                 </span>
@@ -176,7 +185,7 @@
                 </div>
             </div>
 
-            <div class="row g-2.5 align-items-end">
+            <div class="row g-3 align-items-end">
                 <div class="col-12 col-md-6">
                     <label for="mcpUygunHizmetSec" class="form-label">Hizmet (<code>hizmetId</code>)</label>
                     <select id="mcpUygunHizmetSec" asp-items="Model.Hizmetler" class="form-select"></select>
@@ -200,7 +209,7 @@
         <!-- Araç C: randevu_olustur(...) — Zorunlu Veri Yazan MCP Aracı -->
         <section class="vetoli-card">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
-                <div class="d-flex align-items-center gap-2.5">
+                <div class="d-flex align-items-center gap-3">
                     <span class="icon-badge-emerald">
                         <i class="bi bi-calendar2-plus"></i>
                     </span>
@@ -215,13 +224,20 @@
             @if (Model.Hayvanlar.Count == 0)
             {
                 <div class="p-3 rounded-4 bg-light border text-center small text-muted">
-                    <code>randevu_olustur</code> aracını test etmek için önce hesabınıza bir evcil hayvan ekleyiniz.
-                    <a asp-controller="EvcilHayvan" asp-action="Ekle" class="fw-semibold text-primary ms-1">Evcil Hayvan Ekle</a>
+                    @if (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin))
+                    {
+                        <span><code>randevu_olustur</code> aracını test etmek için önce hesabınıza bir evcil hayvan ekleyiniz.</span>
+                        <a asp-controller="EvcilHayvan" asp-action="Ekle" class="fw-semibold text-primary ms-1">Evcil Hayvan Ekle</a>
+                    }
+                    else
+                    {
+                        <span><code>randevu_olustur</code> aracı, hayvan sahibi (<code>Uye</code>) veya <code>Admin</code> hesaplarının kendi evcil hayvanları adına randevu alması içindir.</span>
+                    }
                 </div>
             }
             else
             {
-                <div class="row g-2.5">
+                <div class="row g-3">
                     <div class="col-12 col-md-6">
                         <label for="mcpRandevuHayvanSec" class="form-label">Evcil Hayvanım (<code>evcilHayvanId</code>)</label>
                         <select id="mcpRandevuHayvanSec" asp-items="Model.Hayvanlar" class="form-select"></select>
@@ -254,7 +270,7 @@
                                placeholder="Örn: VetolAI MCP randevu_olustur aracı üzerinden oluşturuldu." />
                     </div>
                     <div class="col-12 pt-1">
-                        <button type="button" id="btnMcpRandevuOlustur" class="btn btn-vetoli-gradient w-100 py-2.5">
+                        <button type="button" id="btnMcpRandevuOlustur" class="btn btn-vetoli-gradient w-100 py-2">
                             <i class="bi bi-send-check me-1"></i>MCP <code>randevu_olustur</code> Aracını Çalıştır
                         </button>
                     </div>
@@ -277,12 +293,12 @@
                             <small class="text-muted" id="mcpAktifAracEtiketi">Oturum başlatılıyor...</small>
                         </div>
                     </div>
-                    <span id="mcpProtokolDurumRozeti" class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-1.5">
+                    <span id="mcpProtokolDurumRozeti" class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-1">
                         Hazır
                     </span>
                 </div>
 
-                <div id="mcpYorumlanmisCikti" class="d-flex flex-column gap-2.5 small">
+                <div id="mcpYorumlanmisCikti" class="d-flex flex-column gap-3 small">
                     <div class="p-3 rounded-4 bg-light border text-muted">
                         Sol taraftaki MCP araçlarından birini çalıştırdığınızda sunucudan dönen yapılandırılmış klinik yanıt burada görüntülenir.
                     </div>
@@ -307,7 +323,7 @@
 
 <!-- 3. MCP Inspector, VS Code ve Claude Desktop Bağlantı Rehberi -->
 <section class="vetoli-card" id="mcpInspectorRehberKarti">
-    <div class="d-flex align-items-center gap-2.5 pb-3 mb-3 border-bottom">
+    <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
         <span class="icon-badge-primary">
             <i class="bi bi-terminal-split"></i>
         </span>
@@ -337,7 +353,7 @@
                 <strong class="brand-font text-dark d-block mb-2">
                     <i class="bi bi-2-circle-fill text-primary me-1"></i>VS Code Copilot / Claude MCP Yapılandırması (<code>mcp.json</code>)
                 </strong>
-                <pre class="p-2.5 rounded-3 border mb-0 small" style="background-color: #0F172A; color: #E2E8F0; overflow-x: auto;">{
+                <pre class="p-3 rounded-3 border mb-0 small" style="background-color: #0F172A; color: #E2E8F0; overflow-x: auto;">{
   "servers": {
     "vetoli-mcp": {
       "type": "http",
